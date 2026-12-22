@@ -1,0 +1,12 @@
+{
+  "supabaseUrl": "https://iabzcjgudcrmylidtetl.supabase.co",
+  "supabaseAnonKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlhYnpjamd1ZGNybXlsaWR0ZXRsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU3OTUxMzQsImV4cCI6MjEwMTM3MTEzNH0.gCB0af6GZ7zKVxkH1-egfrI87Bk3s4NwrxJZhX_mIc8",
+  "adminEmail": "your-admin-email@example.com",
+  "adminPassword": "your-admin-password",
+  "printers": {
+    "BW": "",
+    "COLOR": ""
+  },
+  "autoPrint": true,
+  "pollSeconds": 10
+}

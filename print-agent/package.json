@@ -1,0 +1,12 @@
+{
+  "name": "mlzs-print-agent",
+  "version": "1.0.0",
+  "description": "Prints requests submitted through the school portal's Print Request page, directly on the office printer.",
+  "type": "module",
+  "main": "agent.mjs",
+  "scripts": { "start": "node agent.mjs", "test": "node test.mjs" },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0",
+    "pdf-to-printer": "^5.6.0"
+  }
+}

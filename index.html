@@ -2780,10 +2780,10 @@
     <div id="pdRequestsView">
       <div class="fee-panel">
         <h2>Print Requests</h2>
-        <p class="fs-modal-sub">Files uploaded by parents and students through the public Print Request page. Open or print a file, then mark the request Printed — its files are deleted automatically.</p>
+        <p class="fs-modal-sub">Files uploaded by parents and students through the public Print Request page. Open or print a file, then mark the request Printed — its files are deleted automatically. To print straight to the office printer with no clicking, run the School Print Agent (the <code>print-agent</code> folder in the portal's GitHub repo) on the computer connected to the printer.</p>
         <div class="fee-actions">
           <select id="pdStatusFilter" onchange="pdLoadRequests()">
-            <option value="NEW">New</option><option value="PRINTED">Printed</option><option value="REJECTED">Rejected</option><option value="">All</option>
+            <option value="NEW">New</option><option value="PRINTING">Printing</option><option value="FAILED">Failed</option><option value="PRINTED">Printed</option><option value="REJECTED">Rejected</option><option value="">All</option>
           </select>
           <input type="text" id="pdSearch" placeholder="Search name, mobile or reference" oninput="debounce('pdSearch', pdRenderRequests, 180)">
           <button class="btn-secondary" onclick="pdLoadRequests()">Refresh</button>
@@ -4187,16 +4187,16 @@ function pdRenderRequests(){
   const term = (document.getElementById('pdSearch').value || '').trim().toLowerCase();
   const rows = pdRequests.filter(r => !term || [r.requester_name, r.mobile, r.ref_no, r.purpose].some(v => String(v||'').toLowerCase().includes(term)));
   if(!rows.length){ area.innerHTML = '<div class="empty">No print requests here.</div>'; return; }
-  const badge = s => `<span style="padding:2px 8px;border-radius:10px;font-size:12px;font-weight:600;background:${s==='NEW'?'#fef3c7':s==='PRINTED'?'#dcfce7':'#fee2e2'};color:${s==='NEW'?'#92400e':s==='PRINTED'?'#166534':'#991b1b'};">${s}</span>`;
+  const badge = s => `<span style="padding:2px 8px;border-radius:10px;font-size:12px;font-weight:600;background:${s==='NEW'||s==='PRINTING'?'#fef3c7':s==='PRINTED'?'#dcfce7':'#fee2e2'};color:${s==='NEW'||s==='PRINTING'?'#92400e':s==='PRINTED'?'#166534':'#991b1b'};">${s}</span>`;
   area.innerHTML = `<table class="tt-subs-table"><thead><tr><th>Ref</th><th>Received</th><th>Name / Mobile</th><th>Print options</th><th>Files</th><th>Status</th><th>Actions</th></tr></thead><tbody>${rows.map(r => {
     const files = (r.files || []);
     return `<tr><td><b>${escapeHtml(r.ref_no)}</b></td>
       <td>${escapeHtml(new Date(r.created_at).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}))}</td>
       <td>${escapeHtml(r.requester_name)}<br><a href="tel:${escapeHtml(r.mobile)}">${escapeHtml(r.mobile)}</a>${r.purpose ? `<br><span class="fs-modal-sub" style="margin:0;">${escapeHtml(r.purpose)}</span>` : ''}</td>
       <td>${r.color_mode === 'COLOR' ? 'Colour' : 'B&amp;W'} · ${r.copies} cop${r.copies>1?'ies':'y'} · ${escapeHtml(r.paper_size)} · ${r.sides === 'DOUBLE' ? 'Both sides' : 'Single side'}${r.page_range ? '<br>Pages: ' + escapeHtml(r.page_range) : ''}${r.notes ? `<br><i>${escapeHtml(r.notes)}</i>` : ''}</td>
-      <td>${r.status === 'NEW' ? files.map((f,i) => `<div><a href="javascript:void(0)" onclick="pdOpenFile('${r.id}',${i})">📄 ${escapeHtml(f.name)}</a></div>`).join('') : '<span class="fs-modal-sub" style="margin:0;">Files deleted</span>'}</td>
-      <td>${badge(r.status)}</td>
-      <td>${r.status === 'NEW' ? `<button class="btn-primary" onclick="pdFinish('${r.id}','PRINTED')">Mark Printed</button> <button class="btn-secondary" onclick="pdFinish('${r.id}','REJECTED')">Reject</button> ` : ''}<button class="del-btn" onclick="pdDeleteRequest('${r.id}')">Delete</button></td></tr>`;
+      <td>${['NEW','PRINTING','FAILED'].includes(r.status) ? files.map((f,i) => `<div><a href="javascript:void(0)" onclick="pdOpenFile('${r.id}',${i})">📄 ${escapeHtml(f.name)}</a></div>`).join('') : '<span class="fs-modal-sub" style="margin:0;">Files deleted</span>'}</td>
+      <td>${badge(r.status)}${r.error ? `<div class="fs-modal-sub" style="margin:4px 0 0;color:#991b1b;">${escapeHtml(r.error)}</div>` : ''}</td>
+      <td>${['FAILED','PRINTING'].includes(r.status) ? `<button class="btn-primary" onclick="pdRetry('${r.id}')">Retry</button> ` : ''}${['NEW','FAILED','PRINTING'].includes(r.status) ? `<button class="btn-secondary" onclick="pdFinish('${r.id}','PRINTED')">Mark Printed</button> <button class="btn-secondary" onclick="pdFinish('${r.id}','REJECTED')">Reject</button> ` : ''}<button class="del-btn" onclick="pdDeleteRequest('${r.id}')">Delete</button></td></tr>`;
   }).join('')}</tbody></table>`;
 }
 async function pdOpenFile(id, idx){
@@ -4221,6 +4221,13 @@ async function pdFinish(id, status){
     if(error) throw error;
     pdLoadRequests();
   } catch(err){ alert('Could not update: ' + errMsg(err)); }
+}
+async function pdRetry(id){
+  try{
+    const { error } = await supabaseClient.from('print_requests').update({ status:'NEW', error:null }).eq('id', id);
+    if(error) throw error;
+    pdLoadRequests();
+  } catch(err){ alert('Could not retry: ' + errMsg(err)); }
 }
 async function pdDeleteRequest(id){
   const r = pdRequests.find(x => x.id === id); if(!r) return;

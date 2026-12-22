@@ -15,9 +15,14 @@ create table if not exists public.print_requests (
   page_range text check (page_range is null or char_length(page_range) <= 60),
   notes text check (notes is null or char_length(notes) <= 500),
   files jsonb not null default '[]'::jsonb check (jsonb_typeof(files) = 'array' and jsonb_array_length(files) between 1 and 10),
-  status text not null default 'NEW' check (status in ('NEW','PRINTED','REJECTED')),
-  handled_at timestamptz
+  status text not null default 'NEW',
+  handled_at timestamptz,
+  error text
 );
+-- (added later) statuses used by the auto-print agent, plus an error message column
+alter table public.print_requests add column if not exists error text;
+alter table public.print_requests drop constraint if exists print_requests_status_check;
+alter table public.print_requests add constraint print_requests_status_check check (status in ('NEW','PRINTING','PRINTED','REJECTED','FAILED'));
 alter table public.print_requests enable row level security;
 
 drop policy if exists "anyone can submit print_requests" on public.print_requests;
