@@ -681,7 +681,7 @@
       <p>Parents — view your ward's fee dues by admission no. &amp; date of birth</p>
     </div>
   </div>
-  <div class="cards" style="padding-top:0;">
+  <div class="cards" id="cardPrintRow" style="padding-top:0;display:none;">
     <div class="card" id="cardPrint" onclick="showView('printRequestView')">
       <div class="icon">🖨️</div>
       <h3>Print Request</h3>
@@ -4137,6 +4137,14 @@ async function prSubmit(){
   } finally { btn.disabled = false; }
 }
 
+/* The public Print Request card only appears once the database setup (supabase/print-desk-setup.sql) has been run. */
+async function prProbe(){
+  try{
+    const { error } = await supabaseClient.from('print_requests').select('id').limit(1);
+    if(!error) document.getElementById('cardPrintRow').style.display = '';
+    return !error;
+  } catch(e){ return false; }
+}
 /* QR deep links: opening the portal with ?go=print|student|class11|staff|fees jumps straight to that page. */
 function applyDeepLink(){
   const go = new URLSearchParams(location.search).get('go');
@@ -4409,6 +4417,7 @@ async function pdCustomQr(){
   document.getElementById('pdCustomOut').innerHTML = `<img src="${pdQrDataUrl(url, 6)}" style="width:200px;image-rendering:pixelated;"><div style="margin-top:8px;"><button class="btn-secondary" onclick="pdShowPoster(_pdCustom,_pdCustom.url,'download')">Download</button> <button class="btn-primary" onclick="pdShowPoster(_pdCustom,_pdCustom.url,'print')">Print</button></div>`;
 }
 
+prProbe();
 checkExistingSession().then(applyDeepLink);
 loadFormSettings();
 
