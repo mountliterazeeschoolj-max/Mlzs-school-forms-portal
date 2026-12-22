@@ -231,6 +231,9 @@
     transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
   }
   .card:hover{ transform:translateY(-2px); }
+  #printRequestView .field input:not([type=file]):not([type=checkbox]), #printRequestView .field select, #printRequestView .field textarea{
+    width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid #d7e0ea;border-radius:10px;background:#fafcfe;font:inherit;font-size:15px;color:inherit;}
+  #printRequestView .field input:focus, #printRequestView .field select:focus, #printRequestView .field textarea:focus{outline:none;border-color:#2b6a99;box-shadow:0 0 0 3px rgba(43,106,153,.15);}
   .doc-status{ transition: color 0.2s ease; }
 
   /* ---- Landing ---- */
@@ -678,7 +681,57 @@
       <p>Parents — view your ward's fee dues by admission no. &amp; date of birth</p>
     </div>
   </div>
+  <div class="cards" style="padding-top:0;">
+    <div class="card" id="cardPrint" onclick="showView('printRequestView')">
+      <div class="icon">🖨️</div>
+      <h3>Print Request</h3>
+      <p>Scan, upload a PDF or photo and the school office will print it for you</p>
+    </div>
+  </div>
   <a class="oasis-lookup-link" onclick="openOasisLookup()">🔍 Staff — Find your CBSE Oasis ID by name &amp; date of birth</a>
+</div>
+
+<!-- ================= PRINT REQUEST VIEW (public) ================= -->
+<div class="sheet" id="printRequestView" style="display:none;">
+  <div class="back-nav"><a onclick="showView('landingView')">← Back to Forms Portal</a></div>
+  <div class="header">
+    <div class="school-name">Mount Litera Zee School, Jhansi</div>
+    <div class="eyebrow">School Office</div>
+    <h1>Print Request</h1>
+    <div class="session">Upload your file, choose how you want it printed, and collect it from the school office.</div>
+  </div>
+  <div id="prFormBox" style="padding:0 20px 24px;">
+    <div class="fee-form-grid">
+      <div class="field"><label>Your name *</label><input id="prName" maxlength="100" autocomplete="name"></div>
+      <div class="field"><label>Mobile number *</label><input id="prMobile" inputmode="numeric" maxlength="10" placeholder="10-digit mobile" autocomplete="tel"></div>
+      <div class="field"><label>Student / class / purpose</label><input id="prPurpose" maxlength="120" placeholder="e.g. Rahul, Class VII-A, project"></div>
+      <div class="field"><label>Colour</label><select id="prColor"><option value="BW">Black &amp; White</option><option value="COLOR">Colour</option></select></div>
+      <div class="field"><label>Copies</label><input id="prCopies" type="number" min="1" max="100" value="1"></div>
+      <div class="field"><label>Paper size</label><select id="prPaper"><option value="A4">A4</option><option value="A3">A3</option><option value="LEGAL">Legal</option><option value="4x6">4 × 6 photo</option></select></div>
+      <div class="field"><label>Sides</label><select id="prSides"><option value="SINGLE">Single side</option><option value="DOUBLE">Both sides</option></select></div>
+      <div class="field"><label>Pages (optional)</label><input id="prRange" maxlength="60" placeholder="e.g. 1-3, 5 (blank = all)"></div>
+      <div class="field full"><label>Notes for the office (optional)</label><textarea id="prNotes" maxlength="500" rows="2"></textarea></div>
+      <input id="prHoney" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0;height:0;width:0;" aria-hidden="true">
+      <div class="field full">
+        <label>Files * (PDF, JPG, PNG, WebP — up to 10 files, 15 MB each)</label>
+        <input id="prFileInput" type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp" onchange="prAddFiles(this)">
+        <div id="prFileList" style="margin-top:8px;"></div>
+      </div>
+    </div>
+    <div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <button class="btn-primary" id="prSubmitBtn" onclick="prSubmit()">Send to Print Desk</button>
+      <span id="prStatus" class="fs-modal-sub" style="margin:0;"></span>
+    </div>
+    <p class="fs-modal-sub" style="margin-top:12px;">Your files are used only for this print job and are deleted by the school office once it is printed.</p>
+  </div>
+  <div id="prDoneBox" style="display:none;padding:10px 20px 30px;text-align:center;">
+    <div style="font-size:42px;">✅</div>
+    <h2>Request sent</h2>
+    <p>Your reference number is</p>
+    <div id="prRefNo" style="font-size:28px;font-weight:800;letter-spacing:2px;margin:6px 0 12px;"></div>
+    <p class="fs-modal-sub">Please quote this number at the school office to collect your printout.</p>
+    <button class="btn-secondary" onclick="prReset()">Send another request</button>
+  </div>
 </div>
 
 <!-- ================= STUDENT FORM VIEW ================= -->
@@ -2030,6 +2083,7 @@
     <button class="tab-btn" id="tabAdmission" onclick="switchTab('admission')">Admission</button>
     <button class="tab-btn" id="tabDuty" onclick="switchTab('duty')">Duty Chart</button>
     <button class="tab-btn" id="tabCardPrinter" onclick="switchTab('cardprinter')">Print Cards</button>
+    <button class="tab-btn" id="tabPrintDesk" onclick="switchTab('printdesk')">Print Desk</button>
   </div>
 
   <div id="overviewArea" style="display:none;"></div>
@@ -2712,6 +2766,85 @@
         </div>
         <div class="fee-kpis" id="duReportKpis"></div>
         <div id="duReportArea"><div class="loading">Loading report...</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="pdArea" style="display:none;">
+    <div class="tabs fee-tabs">
+      <button class="tab-btn active" id="pdViewRequests" onclick="pdSwitchView('requests')">Print Requests</button>
+      <button class="tab-btn" id="pdViewPhotos" onclick="pdSwitchView('photos')">Passport Photos</button>
+      <button class="tab-btn" id="pdViewQr" onclick="pdSwitchView('qr')">QR Codes</button>
+    </div>
+
+    <div id="pdRequestsView">
+      <div class="fee-panel">
+        <h2>Print Requests</h2>
+        <p class="fs-modal-sub">Files uploaded by parents and students through the public Print Request page. Open or print a file, then mark the request Printed — its files are deleted automatically.</p>
+        <div class="fee-actions">
+          <select id="pdStatusFilter" onchange="pdLoadRequests()">
+            <option value="NEW">New</option><option value="PRINTED">Printed</option><option value="REJECTED">Rejected</option><option value="">All</option>
+          </select>
+          <input type="text" id="pdSearch" placeholder="Search name, mobile or reference" oninput="debounce('pdSearch', pdRenderRequests, 180)">
+          <button class="btn-secondary" onclick="pdLoadRequests()">Refresh</button>
+        </div>
+        <div class="table-container"><div id="pdRequestsArea"><div class="empty">Loading...</div></div></div>
+      </div>
+    </div>
+
+    <div id="pdPhotosView" style="display:none;">
+      <div class="fee-panel">
+        <h2>Passport Photo Sheet</h2>
+        <p class="fs-modal-sub">Add one or more photos, drag each one to crop it, then download or print a sheet with cutting lines. 300 DPI.</p>
+        <div class="fee-actions">
+          <input type="file" id="pdPhotoInput" accept="image/*" multiple onchange="pdAddPhotos(this)">
+          <label style="display:flex;align-items:center;gap:6px;">Photo size
+            <select id="pdPhotoSize" onchange="pdPhotoRedraw()"><option value="35x45">Passport 35 × 45 mm</option><option value="25x35">Small 25 × 35 mm</option><option value="51x51">Visa 51 × 51 mm</option></select></label>
+          <label style="display:flex;align-items:center;gap:6px;">Sheet
+            <select id="pdSheetSize" onchange="pdPhotoRedraw()"><option value="4x6">4 × 6 inch</option><option value="A4">A4</option></select></label>
+          <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="pdCutLines" checked onchange="pdPhotoRedraw()"> Cutting lines</label>
+        </div>
+        <div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;">
+          <div id="pdPhotoList" style="min-width:220px;flex:1;"></div>
+          <div id="pdEditorBox" style="display:none;">
+            <canvas id="pdEditorCanvas" style="border:1px solid #ccc;touch-action:none;cursor:grab;max-width:100%;"></canvas>
+            <div class="fee-actions" style="margin-top:8px;">
+              <label>Zoom <input type="range" id="pdZoom" min="100" max="400" value="100" oninput="pdPhotoSetting()"></label>
+              <label>Brightness <input type="range" id="pdBright" min="60" max="150" value="100" oninput="pdPhotoSetting()"></label>
+              <button class="btn-secondary" onclick="pdRotate()">Rotate ⟳</button>
+              <label>Copies <input type="number" id="pdCopies" min="1" max="40" value="6" style="width:64px;" oninput="pdPhotoSetting()"></label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="fee-panel">
+        <h2>Sheet Preview</h2>
+        <div class="fee-actions">
+          <button class="btn-primary" onclick="pdDownloadSheet()">Download PNG</button>
+          <button class="btn-secondary" onclick="pdPrintSheet()">Print</button>
+          <span id="pdSheetInfo" class="fs-modal-sub" style="margin:0;"></span>
+        </div>
+        <div style="overflow:auto;"><canvas id="pdSheetCanvas" style="border:1px solid #ccc;max-width:100%;background:#fff;"></canvas></div>
+      </div>
+    </div>
+
+    <div id="pdQrView" style="display:none;">
+      <div class="fee-panel">
+        <h2>QR Codes</h2>
+        <p class="fs-modal-sub">Print these and put them up at the school gate or office. Scanning opens the page directly. Set the portal's web address below (it is filled in from this page).</p>
+        <div class="fee-actions">
+          <label style="display:flex;align-items:center;gap:6px;flex:1;min-width:260px;">Portal address <input type="text" id="pdQrBase" style="flex:1;" oninput="debounce('pdQr', pdRenderQr, 250)"></label>
+        </div>
+        <div id="pdQrGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:12px;"></div>
+      </div>
+      <div class="fee-panel">
+        <h2>Custom QR Code</h2>
+        <div class="fee-actions">
+          <input type="text" id="pdCustomTitle" placeholder="Title (e.g. Admission Enquiry)" style="min-width:220px;">
+          <input type="text" id="pdCustomUrl" placeholder="https://..." style="min-width:260px;flex:1;">
+          <button class="btn-primary" onclick="pdCustomQr()">Create</button>
+        </div>
+        <div id="pdCustomOut" style="margin-top:12px;"></div>
       </div>
     </div>
   </div>
@@ -3595,7 +3728,7 @@ async function performFeeSelfLookup(){
 
 /* ============ VIEW SWITCHING ============ */
 function showView(id){
-  ['landingView','studentFormView','class11FormView','staffFormView','staffThankYouView','staffLoginScreen','staffResetConfirmScreen','staffVerifyEmailScreen','staffEditView','gateScreen','adminVerifyEmailScreen','mainPanel','adminResetRequestScreen','adminResetConfirmScreen','adminChangePasswordScreen'].forEach(v => {
+  ['landingView','printRequestView','studentFormView','class11FormView','staffFormView','staffThankYouView','staffLoginScreen','staffResetConfirmScreen','staffVerifyEmailScreen','staffEditView','gateScreen','adminVerifyEmailScreen','mainPanel','adminResetRequestScreen','adminResetConfirmScreen','adminChangePasswordScreen'].forEach(v => {
     const el = document.getElementById(v);
     if(v === id){
       el.style.display = 'block';
@@ -3927,7 +4060,356 @@ async function checkExistingSession(){
   } catch(err){ /* not logged in, stay on landing view */ }
   sessionStorage.removeItem('staffGoogleOAuthPending');
 }
-checkExistingSession();
+/* ============ PRINT DESK: public print requests, passport photo sheets, QR codes ============ */
+const PRINT_BUCKET = 'print-uploads';
+const PR_MAX_FILES = 10, PR_MAX_BYTES = 15 * 1024 * 1024;
+const PR_TYPES = ['application/pdf','image/jpeg','image/png','image/webp'];
+let prFiles = [];
+
+function prAddFiles(input){
+  const status = document.getElementById('prStatus');
+  const errors = [];
+  [...input.files].forEach(f => {
+    if(!PR_TYPES.includes(f.type)) errors.push(`${f.name}: only PDF, JPG, PNG or WebP files are allowed`);
+    else if(f.size > PR_MAX_BYTES) errors.push(`${f.name}: larger than 15 MB`);
+    else if(prFiles.length >= PR_MAX_FILES) errors.push(`${f.name}: maximum ${PR_MAX_FILES} files`);
+    else prFiles.push(f);
+  });
+  input.value = '';
+  status.textContent = errors.join(' · ');
+  prRenderFiles();
+}
+function prRenderFiles(){
+  const box = document.getElementById('prFileList');
+  box.innerHTML = prFiles.map((f,i) => `<div style="display:flex;align-items:center;gap:8px;padding:4px 0;"><span style="flex:1;word-break:break-all;">📄 ${escapeHtml(f.name)} <span class="fs-modal-sub" style="margin:0;">(${(f.size/1048576).toFixed(1)} MB)</span></span><button type="button" class="del-btn" onclick="prRemoveFile(${i})">Remove</button></div>`).join('');
+}
+function prRemoveFile(i){ prFiles.splice(i,1); prRenderFiles(); }
+function prReset(){
+  prFiles = []; prRenderFiles();
+  ['prName','prMobile','prPurpose','prRange','prNotes'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('prCopies').value = 1;
+  document.getElementById('prStatus').textContent = '';
+  document.getElementById('prFormBox').style.display = 'block';
+  document.getElementById('prDoneBox').style.display = 'none';
+}
+async function prSubmit(){
+  const status = document.getElementById('prStatus'), btn = document.getElementById('prSubmitBtn');
+  if(document.getElementById('prHoney').value) return;   // bots fill hidden fields
+  const name = document.getElementById('prName').value.trim();
+  const mobile = document.getElementById('prMobile').value.replace(/\D/g,'');
+  const copies = Number(document.getElementById('prCopies').value);
+  if(!name){ status.textContent = 'Please enter your name.'; return; }
+  if(!/^[0-9]{10}$/.test(mobile)){ status.textContent = 'Please enter a valid 10-digit mobile number.'; return; }
+  if(!(copies >= 1 && copies <= 100)){ status.textContent = 'Copies must be between 1 and 100.'; return; }
+  if(!prFiles.length){ status.textContent = 'Please add at least one file.'; return; }
+  btn.disabled = true;
+  const rand = new Uint32Array(1); crypto.getRandomValues(rand);
+  const ref = 'P' + rand[0].toString(36).toUpperCase().padStart(6,'0').slice(-6);
+  const uploaded = [];
+  try{
+    for(let i = 0; i < prFiles.length; i++){
+      const f = prFiles[i];
+      status.textContent = `Uploading file ${i+1} of ${prFiles.length}...`;
+      const safe = f.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-80);
+      const path = `requests/${ref}/${i+1}_${safe}`;
+      const { error } = await supabaseClient.storage.from(PRINT_BUCKET).upload(path, f, { contentType: f.type });
+      if(error) throw error;
+      uploaded.push({ path, name: f.name, size: f.size, type: f.type });
+    }
+    status.textContent = 'Sending request...';
+    const { error } = await supabaseClient.from('print_requests').insert({
+      ref_no: ref, requester_name: name, mobile,
+      purpose: document.getElementById('prPurpose').value.trim() || null,
+      color_mode: document.getElementById('prColor').value, copies,
+      paper_size: document.getElementById('prPaper').value, sides: document.getElementById('prSides').value,
+      page_range: document.getElementById('prRange').value.trim() || null,
+      notes: document.getElementById('prNotes').value.trim() || null,
+      files: uploaded
+    });
+    if(error) throw error;
+    document.getElementById('prRefNo').textContent = ref;
+    document.getElementById('prFormBox').style.display = 'none';
+    document.getElementById('prDoneBox').style.display = 'block';
+    prFiles = [];
+  } catch(err){
+    if(uploaded.length) supabaseClient.storage.from(PRINT_BUCKET).remove(uploaded.map(u => u.path)).catch(() => {});
+    status.textContent = 'Could not send your request: ' + errMsg(err) + '. Please try again.';
+  } finally { btn.disabled = false; }
+}
+
+/* QR deep links: opening the portal with ?go=print|student|class11|staff|fees jumps straight to that page. */
+function applyDeepLink(){
+  const go = new URLSearchParams(location.search).get('go');
+  if(!go) return;
+  const landing = document.getElementById('landingView');
+  if(!landing || landing.style.display === 'none') return;   // already signed in as admin/staff
+  ({ print:() => showView('printRequestView'), student:() => goToStudentForm(), class11:() => goToClass11Form(), staff:() => goToStaffPortal(), fees:() => openFeeLookup() })[go]?.();
+}
+
+/* ---- admin shell ---- */
+let pdCurrentView = 'requests';
+function pdSwitchView(view){
+  pdCurrentView = view;
+  ['requests','photos','qr'].forEach(v => {
+    document.getElementById('pdView' + v[0].toUpperCase() + v.slice(1)).classList.toggle('active', v === view);
+    document.getElementById('pd' + v[0].toUpperCase() + v.slice(1) + 'View').style.display = v === view ? 'block' : 'none';
+  });
+  if(view === 'requests') pdLoadRequests();
+  else if(view === 'photos') pdPhotoRedraw();
+  else if(view === 'qr') pdRenderQr();
+}
+
+/* ---- print requests queue ---- */
+let pdRequests = [];
+async function pdLoadRequests(){
+  const area = document.getElementById('pdRequestsArea');
+  area.innerHTML = '<div class="loading">Loading...</div>';
+  try{
+    let q = supabaseClient.from('print_requests').select('*').order('created_at', { ascending:false }).limit(300);
+    const st = document.getElementById('pdStatusFilter').value;
+    if(st) q = q.eq('status', st);
+    const { data, error } = await q;
+    if(error) throw error;
+    pdRequests = data || [];
+    pdRenderRequests();
+  } catch(err){ area.innerHTML = '<div class="empty">Could not load print requests: ' + escapeHtml(errMsg(err)) + '<br>If you have not yet run supabase/print-desk-setup.sql in Supabase, run it first.</div>'; }
+}
+function pdRenderRequests(){
+  const area = document.getElementById('pdRequestsArea');
+  const term = (document.getElementById('pdSearch').value || '').trim().toLowerCase();
+  const rows = pdRequests.filter(r => !term || [r.requester_name, r.mobile, r.ref_no, r.purpose].some(v => String(v||'').toLowerCase().includes(term)));
+  if(!rows.length){ area.innerHTML = '<div class="empty">No print requests here.</div>'; return; }
+  const badge = s => `<span style="padding:2px 8px;border-radius:10px;font-size:12px;font-weight:600;background:${s==='NEW'?'#fef3c7':s==='PRINTED'?'#dcfce7':'#fee2e2'};color:${s==='NEW'?'#92400e':s==='PRINTED'?'#166534':'#991b1b'};">${s}</span>`;
+  area.innerHTML = `<table class="tt-subs-table"><thead><tr><th>Ref</th><th>Received</th><th>Name / Mobile</th><th>Print options</th><th>Files</th><th>Status</th><th>Actions</th></tr></thead><tbody>${rows.map(r => {
+    const files = (r.files || []);
+    return `<tr><td><b>${escapeHtml(r.ref_no)}</b></td>
+      <td>${escapeHtml(new Date(r.created_at).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}))}</td>
+      <td>${escapeHtml(r.requester_name)}<br><a href="tel:${escapeHtml(r.mobile)}">${escapeHtml(r.mobile)}</a>${r.purpose ? `<br><span class="fs-modal-sub" style="margin:0;">${escapeHtml(r.purpose)}</span>` : ''}</td>
+      <td>${r.color_mode === 'COLOR' ? 'Colour' : 'B&amp;W'} · ${r.copies} cop${r.copies>1?'ies':'y'} · ${escapeHtml(r.paper_size)} · ${r.sides === 'DOUBLE' ? 'Both sides' : 'Single side'}${r.page_range ? '<br>Pages: ' + escapeHtml(r.page_range) : ''}${r.notes ? `<br><i>${escapeHtml(r.notes)}</i>` : ''}</td>
+      <td>${r.status === 'NEW' ? files.map((f,i) => `<div><a href="javascript:void(0)" onclick="pdOpenFile('${r.id}',${i})">📄 ${escapeHtml(f.name)}</a></div>`).join('') : '<span class="fs-modal-sub" style="margin:0;">Files deleted</span>'}</td>
+      <td>${badge(r.status)}</td>
+      <td>${r.status === 'NEW' ? `<button class="btn-primary" onclick="pdFinish('${r.id}','PRINTED')">Mark Printed</button> <button class="btn-secondary" onclick="pdFinish('${r.id}','REJECTED')">Reject</button> ` : ''}<button class="del-btn" onclick="pdDeleteRequest('${r.id}')">Delete</button></td></tr>`;
+  }).join('')}</tbody></table>`;
+}
+async function pdOpenFile(id, idx){
+  const r = pdRequests.find(x => x.id === id); const f = r && r.files[idx]; if(!f) return;
+  const win = window.open('', '_blank');   // opened first so the browser doesn't block the popup
+  try{
+    const { data, error } = await supabaseClient.storage.from(PRINT_BUCKET).createSignedUrl(f.path, 300);
+    if(error || !data) throw error || new Error('No link');
+    win.location = data.signedUrl;
+  } catch(err){ if(win) win.close(); alert('Could not open this file: ' + errMsg(err)); }
+}
+async function pdRemoveFiles(r){
+  const paths = (r.files || []).map(f => f.path);
+  if(paths.length){ const { error } = await supabaseClient.storage.from(PRINT_BUCKET).remove(paths); if(error) throw error; }
+}
+async function pdFinish(id, status){
+  const r = pdRequests.find(x => x.id === id); if(!r) return;
+  if(!confirm(status === 'PRINTED' ? `Mark ${r.ref_no} as printed? Its uploaded files will be deleted.` : `Reject ${r.ref_no}? Its uploaded files will be deleted.`)) return;
+  try{
+    await pdRemoveFiles(r);
+    const { error } = await supabaseClient.from('print_requests').update({ status, handled_at: new Date().toISOString() }).eq('id', id);
+    if(error) throw error;
+    pdLoadRequests();
+  } catch(err){ alert('Could not update: ' + errMsg(err)); }
+}
+async function pdDeleteRequest(id){
+  const r = pdRequests.find(x => x.id === id); if(!r) return;
+  if(!confirm(`Delete request ${r.ref_no} permanently?`)) return;
+  try{
+    await pdRemoveFiles(r);
+    const { error } = await supabaseClient.from('print_requests').delete().eq('id', id);
+    if(error) throw error;
+    pdLoadRequests();
+  } catch(err){ alert('Could not delete: ' + errMsg(err)); }
+}
+
+/* ---- passport photo sheet ---- */
+let pdPhotos = [], pdSel = -1;
+const PD_DPI = 300;
+const mmPx = mm => Math.round(mm / 25.4 * PD_DPI);
+function pdPhotoDims(){ const [w,h] = document.getElementById('pdPhotoSize').value.split('x').map(Number); return { w: mmPx(w), h: mmPx(h) }; }
+function pdAddPhotos(input){
+  [...input.files].forEach(f => {
+    const img = new Image();
+    img.onload = () => { pdPhotos.push({ img, name:f.name, rot:0, zoom:1, ox:0, oy:0, bright:100, copies:6 }); if(pdSel < 0) pdSel = 0; pdSelect(pdPhotos.length-1); };
+    img.src = URL.createObjectURL(f);
+  });
+  input.value = '';
+}
+function pdSelect(i){
+  pdSel = i; const p = pdPhotos[i];
+  document.getElementById('pdZoom').value = p.zoom*100; document.getElementById('pdBright').value = p.bright; document.getElementById('pdCopies').value = p.copies;
+  pdRenderPhotoList(); pdPhotoRedraw();
+}
+function pdRenderPhotoList(){
+  document.getElementById('pdPhotoList').innerHTML = pdPhotos.length ? pdPhotos.map((p,i) => `<div style="display:flex;gap:8px;align-items:center;padding:5px 8px;margin-bottom:4px;border:1px solid ${i===pdSel?'#2563eb':'#e5e7eb'};border-radius:8px;cursor:pointer;" onclick="pdSelect(${i})"><span style="flex:1;word-break:break-all;">${escapeHtml(p.name)}</span><span>× ${p.copies}</span><button class="del-btn" onclick="event.stopPropagation();pdRemovePhoto(${i})">Remove</button></div>`).join('') : '<div class="empty">Add photos to begin.</div>';
+}
+function pdRemovePhoto(i){
+  pdPhotos.splice(i,1); pdSel = pdPhotos.length ? Math.min(i, pdPhotos.length-1) : -1;
+  if(pdSel >= 0) pdSelect(pdSel); else { pdRenderPhotoList(); pdPhotoRedraw(); }
+}
+function pdPhotoSetting(){
+  const p = pdPhotos[pdSel]; if(!p) return;
+  p.zoom = Number(document.getElementById('pdZoom').value)/100; p.bright = Number(document.getElementById('pdBright').value);
+  p.copies = Math.max(1, Math.min(40, Number(document.getElementById('pdCopies').value) || 1));
+  pdRenderPhotoList(); pdPhotoRedraw();
+}
+function pdRotate(){ const p = pdPhotos[pdSel]; if(!p) return; p.rot = (p.rot + 90) % 360; pdPhotoRedraw(); }
+/* Draws photo p cropped into a w×h box. ox/oy are pan offsets as a fraction of the box. */
+function pdDrawCrop(ctx, p, w, h){
+  ctx.fillStyle = '#fff'; ctx.fillRect(0,0,w,h);
+  const swap = p.rot % 180 !== 0;
+  const iw = swap ? p.img.naturalHeight : p.img.naturalWidth, ih = swap ? p.img.naturalWidth : p.img.naturalHeight;
+  const scale = Math.max(w/iw, h/ih) * p.zoom;
+  ctx.save();
+  ctx.filter = `brightness(${p.bright}%)`;
+  ctx.translate(w/2 + p.ox*w, h/2 + p.oy*h);
+  ctx.rotate(p.rot * Math.PI/180);
+  ctx.scale(scale, scale);
+  ctx.drawImage(p.img, -p.img.naturalWidth/2, -p.img.naturalHeight/2);
+  ctx.restore();
+}
+function pdPhotoRedraw(){
+  const { w, h } = pdPhotoDims();
+  const box = document.getElementById('pdEditorBox'), ed = document.getElementById('pdEditorCanvas');
+  box.style.display = pdSel >= 0 ? 'block' : 'none';
+  if(pdSel >= 0){
+    const prev = 300/w; ed.width = Math.round(w*prev); ed.height = Math.round(h*prev);
+    pdDrawCrop(ed.getContext('2d'), pdPhotos[pdSel], ed.width, ed.height);
+    pdBindDrag(ed);
+  }
+  pdDrawSheet();
+}
+function pdBindDrag(ed){
+  if(ed._bound) return; ed._bound = true;
+  let last = null;
+  ed.addEventListener('pointerdown', e => { last = [e.clientX, e.clientY]; ed.setPointerCapture(e.pointerId); ed.style.cursor = 'grabbing'; });
+  ed.addEventListener('pointermove', e => {
+    if(!last || pdSel < 0) return;
+    const rect = ed.getBoundingClientRect(), p = pdPhotos[pdSel];
+    p.ox += (e.clientX - last[0]) / rect.width; p.oy += (e.clientY - last[1]) / rect.height;
+    last = [e.clientX, e.clientY]; pdPhotoRedraw();
+  });
+  const end = () => { last = null; ed.style.cursor = 'grab'; };
+  ed.addEventListener('pointerup', end); ed.addEventListener('pointercancel', end);
+}
+function pdDrawSheet(){
+  const { w, h } = pdPhotoDims();
+  const sheet = document.getElementById('pdSheetSize').value === 'A4' ? { W:2480, H:3508 } : { W:1800, H:1200 };
+  const canvas = document.getElementById('pdSheetCanvas'); canvas.width = sheet.W; canvas.height = sheet.H;
+  const ctx = canvas.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0,0,sheet.W,sheet.H);
+  const margin = 40, gap = 16;
+  const cols = Math.max(1, Math.floor((sheet.W - 2*margin + gap) / (w + gap))), rows = Math.max(1, Math.floor((sheet.H - 2*margin + gap) / (h + gap)));
+  const capacity = cols * rows;
+  const list = pdPhotos.flatMap(p => Array(p.copies).fill(p));
+  const x0 = Math.round((sheet.W - (cols*w + (cols-1)*gap)) / 2), y0 = Math.round((sheet.H - (rows*h + (rows-1)*gap)) / 2);
+  const tile = document.createElement('canvas'); tile.width = w; tile.height = h;
+  const cache = new Map();
+  list.slice(0, capacity).forEach((p, i) => {
+    if(!cache.has(p)){ pdDrawCrop(tile.getContext('2d'), p, w, h); const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(tile,0,0); cache.set(p, c); }
+    const x = x0 + (i % cols) * (w + gap), y = y0 + Math.floor(i / cols) * (h + gap);
+    ctx.drawImage(cache.get(p), x, y);
+    if(document.getElementById('pdCutLines').checked){ ctx.strokeStyle = '#888'; ctx.lineWidth = 1; ctx.strokeRect(x - 0.5, y - 0.5, w + 1, h + 1); }
+  });
+  document.getElementById('pdSheetInfo').textContent = `${Math.min(list.length, capacity)} photo(s) on the sheet · sheet holds up to ${capacity}` + (list.length > capacity ? ` · ${list.length - capacity} extra not shown (reduce copies)` : '');
+}
+function pdDownloadSheet(){
+  if(!pdPhotos.length){ alert('Add a photo first.'); return; }
+  document.getElementById('pdSheetCanvas').toBlob(blob => {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'passport-photo-sheet.png'; a.click(); URL.revokeObjectURL(a.href);
+  });
+}
+function pdPrintSheet(){
+  if(!pdPhotos.length){ alert('Add a photo first.'); return; }
+  const is4x6 = document.getElementById('pdSheetSize').value === '4x6';
+  const url = document.getElementById('pdSheetCanvas').toDataURL('image/png');
+  const win = window.open('', '_blank'); if(!win){ alert('Please allow pop-ups to print.'); return; }
+  win.document.write(`<html><head><title>Passport photo sheet</title><style>@page{size:${is4x6 ? '6in 4in' : 'A4'};margin:0}html,body{margin:0}img{display:block;width:${is4x6 ? '6in' : '210mm'};height:${is4x6 ? '4in' : '297mm'}}</style></head><body><img src="${url}" onload="window.focus();window.print();"></body></html>`);
+  win.document.close();
+}
+
+/* ---- QR codes ---- */
+const PD_QR_TARGETS = [
+  { go:'print', title:'Print Request', line:'Scan to send a file to the school office for printing' },
+  { go:'student', title:'Class IX Registration', line:'Scan to open the Class IX registration form' },
+  { go:'class11', title:'Class XI Registration', line:'Scan to open the Class XI registration form' },
+  { go:'staff', title:'Staff Data Bank', line:'Scan to open the staff portal' },
+  { go:'fees', title:'Check Fee Status', line:'Scan to check your ward\u2019s fee status' },
+  { go:'', title:'Forms Portal', line:'Scan to open the school forms portal' }
+];
+function pdLoadQrLib(){
+  if(window.qrcode) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const el = document.createElement('script');
+    el.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
+    el.onload = resolve; el.onerror = () => reject(new Error('Could not load the QR code library. Check your internet connection.'));
+    document.head.appendChild(el);
+  });
+}
+function pdQrUrl(go){
+  let base = (document.getElementById('pdQrBase').value || '').trim().replace(/[?#].*$/,'');
+  return go ? `${base}?go=${go}` : base;
+}
+function pdQrDataUrl(text, cell){
+  const qr = qrcode(0, 'M'); qr.addData(text); qr.make();
+  return qr.createDataURL(cell || 8, 4);
+}
+/* Poster-style PNG: school name, title, large QR, caption and link. */
+function pdPosterCanvas(item, url){
+  return new Promise(resolve => {
+    const c = document.createElement('canvas'); c.width = 1200; c.height = 1600;
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0,0,1200,1600);
+    ctx.fillStyle = '#111'; ctx.textAlign = 'center';
+    ctx.font = 'bold 54px Arial'; ctx.fillText('Mount Litera Zee School, Jhansi', 600, 120);
+    ctx.font = 'bold 84px Arial'; ctx.fillText(item.title, 600, 260);
+    const img = new Image();
+    img.onload = () => {
+      ctx.drawImage(img, 150, 340, 900, 900);
+      ctx.font = '40px Arial'; ctx.fillStyle = '#333'; ctx.fillText(item.line, 600, 1330, 1100);
+      ctx.font = '30px Arial'; ctx.fillStyle = '#666'; ctx.fillText(url, 600, 1420, 1100);
+      resolve(c);
+    };
+    img.src = pdQrDataUrl(url, 12);
+  });
+}
+async function pdRenderQr(){
+  const base = document.getElementById('pdQrBase');
+  if(!base.value) base.value = location.origin + location.pathname;
+  const grid = document.getElementById('pdQrGrid');
+  try{ await pdLoadQrLib(); } catch(err){ grid.innerHTML = '<div class="empty">' + escapeHtml(errMsg(err)) + '</div>'; return; }
+  if(/^(localhost|127\.)/.test(location.hostname) && !base._warned){ base._warned = true; }
+  grid.innerHTML = PD_QR_TARGETS.map((t,i) => { const url = pdQrUrl(t.go); return `<div style="border:1px solid var(--border,#e5e7eb);border-radius:12px;padding:12px;text-align:center;">
+    <div style="font-weight:700;margin-bottom:6px;">${escapeHtml(t.title)}</div>
+    <img src="${pdQrDataUrl(url, 6)}" alt="QR code for ${escapeHtml(t.title)}" style="width:100%;max-width:200px;image-rendering:pixelated;">
+    <div class="fs-modal-sub" style="word-break:break-all;margin:6px 0;">${escapeHtml(url)}</div>
+    <button class="btn-secondary" onclick="pdQrPoster(${i},'download')">Download</button> <button class="btn-primary" onclick="pdQrPoster(${i},'print')">Print</button></div>`; }).join('');
+}
+async function pdQrPoster(i, mode){
+  const item = PD_QR_TARGETS[i]; const url = pdQrUrl(item.go);
+  await pdShowPoster(item, url, mode);
+}
+async function pdShowPoster(item, url, mode){
+  const c = await pdPosterCanvas(item, url);
+  if(mode === 'download'){
+    c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'qr-' + item.title.toLowerCase().replace(/[^a-z0-9]+/g,'-') + '.png'; a.click(); URL.revokeObjectURL(a.href); });
+  } else {
+    const win = window.open('', '_blank'); if(!win){ alert('Please allow pop-ups to print.'); return; }
+    win.document.write(`<html><head><title>${escapeHtml(item.title)}</title><style>@page{size:A4;margin:0}html,body{margin:0}img{display:block;width:210mm;height:280mm}</style></head><body><img src="${c.toDataURL('image/png')}" onload="window.focus();window.print();"></body></html>`);
+    win.document.close();
+  }
+}
+async function pdCustomQr(){
+  const title = document.getElementById('pdCustomTitle').value.trim() || 'Scan Me';
+  const url = document.getElementById('pdCustomUrl').value.trim();
+  if(!/^https?:\/\//i.test(url)){ alert('Enter a full web address starting with http:// or https://'); return; }
+  try{ await pdLoadQrLib(); } catch(err){ alert(errMsg(err)); return; }
+  window._pdCustom = { title, line:'Scan to open the link', url };
+  document.getElementById('pdCustomOut').innerHTML = `<img src="${pdQrDataUrl(url, 6)}" style="width:200px;image-rendering:pixelated;"><div style="margin-top:8px;"><button class="btn-secondary" onclick="pdShowPoster(_pdCustom,_pdCustom.url,'download')">Download</button> <button class="btn-primary" onclick="pdShowPoster(_pdCustom,_pdCustom.url,'print')">Print</button></div>`;
+}
+
+checkExistingSession().then(applyDeepLink);
 loadFormSettings();
 
 function adminLogout(){
@@ -5769,6 +6251,7 @@ async function switchTab(tab){
   document.getElementById('tabAdmission').classList.toggle('active', tab === 'admission');
   document.getElementById('tabDuty').classList.toggle('active', tab === 'duty');
   document.getElementById('tabCardPrinter').classList.toggle('active', tab === 'cardprinter');
+  document.getElementById('tabPrintDesk').classList.toggle('active', tab === 'printdesk');
   document.getElementById('searchBox').value = '';
 
   const isOverview = tab === 'overview';
@@ -5780,7 +6263,9 @@ async function switchTab(tab){
   const isAdmission = tab === 'admission';
   const isDuty = tab === 'duty';
   const isCardPrinter = tab === 'cardprinter';
-  const isSpecial = isOverview || isFees || isLiteraKit || isTimetable || isAttendance || isAcademic || isAdmission || isDuty || isCardPrinter;
+  const isPrintDesk = tab === 'printdesk';
+  const isSpecial = isOverview || isFees || isLiteraKit || isTimetable || isAttendance || isAcademic || isAdmission || isDuty || isCardPrinter || isPrintDesk;
+  document.getElementById('pdArea').style.display = isPrintDesk ? 'block' : 'none';
   document.getElementById('overviewArea').style.display = isOverview ? 'block' : 'none';
   document.getElementById('feeArea').style.display = isFees ? 'block' : 'none';
   document.getElementById('lkArea').style.display = isLiteraKit ? 'block' : 'none';
@@ -5817,6 +6302,8 @@ async function switchTab(tab){
     await loadDutyChartPortal();
   } else if(isCardPrinter){
     if(typeof cnpRefreshAll === 'function') setTimeout(cnpRefreshAll, 0);
+  } else if(isPrintDesk){
+    pdSwitchView(pdCurrentView);
   } else {
     await loadAll();
   }
