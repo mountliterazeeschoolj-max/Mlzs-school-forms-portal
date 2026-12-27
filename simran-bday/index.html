@@ -1,4 +1,6 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A Birthday Surprise For Simran</title>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Birthday surprise for Simran</title>
+<meta name="claude:search" content="An interactive birthday surprise page for Simran, from Yash. Unwrap a gift, blow out a cake candle, pop balloons to reveal reasons she's loved, flip through memory photos, and open a typed-out letter, ending in a confetti finale.">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,500&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -32,7 +34,7 @@ button{font:600 1rem Poppins,sans-serif;cursor:pointer;color:#fff;border:0}
 .envelope{font-size:5rem;background:#e76f51;border-radius:12px;padding:20px 70px;margin-top:28px}
 .letter{display:none;background:#fffdf7;color:#2c2233;max-width:460px;width:100%;border-radius:14px;padding:28px;margin-top:16px;text-align:left;line-height:1.7}
 .letter p{color:inherit}
-</style></head><body>
+</style>
 <canvas id="fx"></canvas>
 <section class="scene active" id="intro"><div style="font-size:3rem">🎁</div><p>A surprise for</p><h1 class="pink name"></h1><p>Made with love, just for you</p><button class="btn" onclick="start()">Unwrap it</button></section>
 <section class="scene" id="scene-splash"><h1>Happy<br>Birthday</h1><p>to someone worth celebrating</p></section>
@@ -50,8 +52,8 @@ const $=id=>document.getElementById(id);
 document.querySelectorAll('.name').forEach(e=>e.textContent=CONFIG.name);
 $('foot').textContent='Made with love, just for you — '+CONFIG.sender+' ✨';
 function go(id){document.querySelectorAll('.scene').forEach(s=>s.classList.toggle('active',s.id===id))}
-const music=new Audio('music.mp3');music.loop=true;
-function start(){music.play().catch(()=>{});go('scene-splash');setTimeout(()=>go('cakeS'),2200)}
+let music;try{music=new Audio('music.mp3');music.loop=true}catch(e){}
+function start(){if(music)music.play().catch(()=>{});go('scene-splash');setTimeout(()=>go('cakeS'),2200)}
 let blown=false;
 function blow(){if(blown)return;blown=true;$('cake').classList.add('out');$('wish').textContent='Happy Birthday, '+CONFIG.name+'! 🎉';confetti();setTimeout(()=>go('balloons'),2000)}
 let popped=0;const colors=['#ff4d6d','#ffbe0b','#3a86ff','#06d6a0','#c77dff'];
@@ -63,4 +65,6 @@ function openLetter(){$('env').style.display='none';$('letter').style.display='b
 function confetti(){const c=$('fx'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
 const p=Array.from({length:120},(_,i)=>({x:Math.random()*c.width,y:-Math.random()*c.height/2,v:3+Math.random()*4,c:colors[i%5]}));let f=0;
 (function draw(){x.clearRect(0,0,c.width,c.height);if(++f>220)return;p.forEach(q=>{q.y+=q.v;x.fillStyle=q.c;x.fillRect(q.x,q.y,7,11)});requestAnimationFrame(draw)})()}
-</script></body></html>
+</script>
+
+</body></html>
