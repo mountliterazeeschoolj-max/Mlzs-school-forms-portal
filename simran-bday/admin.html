@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Birthday Surprise — Admin 💗</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--pink:#e5446d;--pink2:#ff7aa2;--ink:#2b1b33;--mut:#7c6b85;--bg:#fbf5f8;--card:#fff;--line:#ecdfe6;--ok:#1f8a4c;--warn:#b66d00;--bad:#c0392b}
+html,body{height:100%}
+body{font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+button{font:inherit;cursor:pointer}
+input,textarea,select{font:inherit;color:inherit;width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff}
+input[type=checkbox],input[type=radio]{width:auto}
+textarea{resize:vertical;min-height:84px}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--pink2);border-color:transparent}
+header{display:flex;align-items:center;gap:12px;padding:12px 18px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+header h1{font-size:1.05rem;flex:1}
+#saved{font-size:.78rem;color:var(--ok)}
+.btn{padding:9px 16px;border-radius:10px;border:0;background:linear-gradient(135deg,#ff7b54,var(--pink));color:#fff;font-weight:600}
+.btn.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:#fff;color:var(--bad);border:1px solid #f0c9c4}
+.btn.sm{padding:5px 10px;font-size:.82rem;border-radius:8px}
+.btn:disabled{opacity:.5;cursor:default}
+.layout{display:grid;grid-template-columns:200px minmax(0,1fr) 380px;gap:0;height:calc(100% - 55px)}
+nav{padding:12px 8px;border-right:1px solid var(--line);background:#fff;overflow-y:auto}
+nav button{display:flex;gap:9px;align-items:center;width:100%;text-align:left;padding:10px 12px;border:0;background:none;border-radius:10px;color:var(--ink)}
+nav button:hover{background:#fdeef3}
+nav button.on{background:#fdeef3;color:var(--pink);font-weight:700}
+main{overflow-y:auto;padding:18px 20px 80px}
+aside{border-left:1px solid var(--line);background:#fff;display:flex;flex-direction:column;min-height:0}
+.prevhead{display:flex;gap:8px;padding:10px;border-bottom:1px solid var(--line);align-items:center}
+.prevhead select{flex:1}
+.frame{flex:1;display:flex;align-items:center;justify-content:center;padding:12px;background:#f3e9ef;min-height:0}
+.phone{width:100%;max-width:340px;height:100%;max-height:640px;border-radius:26px;border:8px solid #1c1224;overflow:hidden;background:#000;box-shadow:0 10px 30px #0003}
+.phone iframe{width:100%;height:100%;border:0;display:block}
+h2{font-size:1.25rem;margin-bottom:4px}
+.lead{color:var(--mut);margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gridE{display:grid;gap:12px}
+.f{margin-bottom:12px}
+.f label{display:block;font-weight:600;font-size:.86rem;margin-bottom:4px}
+.f small{display:block;color:var(--mut);font-size:.78rem;margin-top:3px}
+.item{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.item .top{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.item .top b{flex:1;font-size:.88rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}
+.sw{width:84px;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;padding:0;text-align:center;font-size:.78rem}
+.sw i{display:block;height:36px}.sw.on{border-color:var(--pink)}
+.checks label{display:flex;gap:8px;align-items:center;padding:4px 0;font-weight:400}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.ph{border:1px solid var(--line);border-radius:14px;padding:10px;background:#fff}
+.ph img{width:100%;height:150px;object-fit:cover;border-radius:10px;display:block;margin-bottom:8px;background:#f3e9ef}
+.drop{border:2px dashed #e7c3d0;border-radius:14px;padding:22px;text-align:center;color:var(--mut);background:#fff;margin-bottom:12px}
+.drop.over{background:#fdeef3;border-color:var(--pink)}
+.note{background:#fff8e8;border:1px solid #f3dfb0;color:#6b4e00;border-radius:12px;padding:10px 12px;font-size:.86rem;margin-bottom:12px}
+.note.ok{background:#effaf3;border-color:#c7ead4;color:#175c35}
+.note.bad{background:#fff1ef;border-color:#f0c9c4;color:#8f2a1f}
+pre.log{background:#1c1224;color:#e9d9ee;border-radius:12px;padding:12px;font-size:.8rem;max-height:220px;overflow:auto;white-space:pre-wrap;margin-top:10px}
+.link{display:flex;gap:8px;align-items:center}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;background:#fdeef3;color:var(--pink);font-size:.76rem;font-weight:700}
+details{margin:8px 0}summary{cursor:pointer;font-weight:600}
+#fab{display:none}
+@media (max-width:1050px){
+  .layout{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:calc(100% - 55px)}
+  nav{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:6px}
+  nav button{width:auto;white-space:nowrap;padding:8px 12px}
+  aside{position:fixed;inset:0;z-index:50;display:none;border:0}
+  aside.open{display:flex}
+  #fab{display:block;position:fixed;right:16px;bottom:16px;z-index:40;box-shadow:0 8px 22px #e5446d66;padding:13px 20px;border-radius:99px}
+  .grid2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header><h1>💗 Birthday Surprise — Admin</h1><span id="saved"></span><button class="btn sec sm" id="hPublish">Publish & share</button></header>
+<div class="layout">
+  <nav id="nav" aria-label="Sections"></nav>
+  <main id="panel"></main>
+  <aside id="aside">
+    <div class="prevhead"><select id="scene" aria-label="Preview scene"></select><button class="btn sec sm" id="reload" title="Restart preview">↻</button><button class="btn sm" id="closePrev" style="display:none">Close</button></div>
+    <div class="frame"><div class="phone"><iframe id="pf" title="Live preview" sandbox="allow-scripts allow-same-origin allow-modals allow-downloads"></iframe></div></div>
+  </aside>
+</div>
+<button class="btn" id="fab">👁 Preview</button>
+
+<script>
+const VIEWER_TEMPLATE = "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\">\n<meta name=\"robots\" content=\"noindex,nofollow\">\n<meta name=\"theme-color\" content=\"#140829\">\n<!--META-->\n<title>A surprise for you 💗<\/title>\n<link href=\"https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&family=Playfair+Display:ital,wght@0,700;1,500&family=Poppins:wght@300;400;600;700&display=swap\" rel=\"stylesheet\">\n<style>\n*{box-sizing:border-box;margin:0;padding:0}\n:root{--bg1:#3a1566;--bg2:#1a0b33;--bg3:#0b0518;--rose:#ff7aa2;--blush:#ffb3c6;--gold:#ffd9a0;--btnA:#ff7b54;--btnB:#ff4d6d;--splashA:#ff2e63;--splashB:#c2185b;--ink:#c2185b;--glass:rgba(255,255,255,.08);--line:rgba(255,255,255,.16);--head:'Playfair Display',Georgia,serif}\nhtml,body{height:100%}\nbody{font-family:Poppins,system-ui,sans-serif;background:radial-gradient(circle at 20% 15%,var(--bg1),var(--bg2) 55%,var(--bg3));color:#fff;overflow:hidden;-webkit-tap-highlight-color:transparent}\nh1,h2{font-family:var(--head)}\nh1{font-size:clamp(2.3rem,8vw,4.4rem);line-height:1.15}\nh2{font-size:clamp(1.4rem,5vw,2rem);line-height:1.25}\np{color:#ffffffcf;margin-top:8px;line-height:1.6}\n.script{font-family:'Dancing Script',cursive;font-weight:700}\nbutton{font:600 1rem Poppins,sans-serif;cursor:pointer;color:#fff;border:0;background:none}\nbutton:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}\ncanvas{position:fixed;inset:0;pointer-events:none}\n#fx{z-index:80}#heartfx{z-index:79}\n.scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;overflow-y:auto;padding:64px 20px 32px;text-align:center;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s;z-index:5}\n.scene.active{opacity:1;visibility:visible}\n.pink{color:var(--blush)}\n.btn{margin-top:24px;padding:13px 34px;border-radius:99px;background:linear-gradient(135deg,var(--btnA),var(--btnB));box-shadow:0 8px 26px #0004;transition:transform .15s,opacity .2s}\n.btn:active{transform:scale(.96)}\n.btn:disabled{opacity:.4;cursor:default;box-shadow:none}\n.btn.soft{background:var(--glass);border:1px solid var(--line);box-shadow:none}\n.card{background:var(--glass);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(8px)}\n#mute{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));z-index:90;width:40px;height:40px;border-radius:50%;background:#ffffff1f;backdrop-filter:blur(6px);font-size:1.1rem}\n#prog{position:fixed;top:calc(20px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:90;max-width:calc(100vw - 120px);flex-wrap:wrap;justify-content:center}\n#prog i{width:9px;height:9px;border-radius:50%;background:#ffffff2e;transition:.4s}\n#prog i.on{background:var(--rose);box-shadow:0 0 10px var(--rose)}\n.float-heart{position:absolute;bottom:-10%;opacity:0;animation:rise linear infinite;will-change:transform,opacity}\n@keyframes rise{0%{opacity:0;transform:translateY(0) translateX(0) scale(.8)}10%{opacity:.55}85%{opacity:.5}100%{opacity:0;transform:translateY(-115vh) translateX(var(--drift,0px)) scale(1.1)}}\n#splash{background:linear-gradient(135deg,var(--splashA),var(--splashB))}\n.gift{font-size:4rem;animation:bob 2.4s ease-in-out infinite}\n@keyframes bob{50%{transform:translateY(-10px) rotate(-4deg)}}\n.greet{font-family:'Dancing Script',cursive;font-size:1.6rem;color:var(--gold);margin-top:6px}\n.wishin{margin-top:14px;width:100%;max-width:340px;padding:12px 16px;border-radius:99px;border:1px solid var(--line);background:#ffffff14;color:#fff;font:400 .95rem Poppins,sans-serif;text-align:center}\n.wishin::placeholder{color:#ffffff80}\n.cake{position:relative;width:220px;height:150px;margin:26px 0 8px;background:none}\n.cake i{position:absolute;display:block}\n.plate{bottom:0;left:0;width:220px;height:12px;background:#e5e5e5;border-radius:99px}\n.t1{bottom:12px;left:25px;width:170px;height:46px;background:#fb6f92;border-top:10px solid #fff0f3;border-radius:10px 10px 4px 4px}\n.t2{bottom:58px;left:43px;width:134px;height:40px;background:#ff758f;border-top:10px solid #fff;border-radius:10px 10px 0 0}\n.candle{bottom:98px;left:104px;width:12px;height:36px;background:repeating-linear-gradient(45deg,#fff 0 5px,#ffd166 5px 10px)}\n.flame{left:103px;bottom:134px;width:14px;height:22px;border-radius:50% 50% 35% 35%;background:radial-gradient(circle at 50% 70%,#fff,#ffd166 45%,#ff6b35);box-shadow:0 0 22px #ffd166;transition:.4s;animation:flick .25s infinite alternate}\n@keyframes flick{to{transform:scale(1.08,.94) rotate(2deg)}}\n.out .flame{opacity:0;animation:none}\n.smoke{left:108px;bottom:140px;width:4px;height:4px;border-radius:50%;background:#fff;opacity:0}\n.out .smoke{animation:smoke 2s ease-out}\n@keyframes smoke{0%{opacity:.7;transform:translateY(0)}100%{opacity:0;transform:translateY(-60px) scale(8)}}\n.tiny{font-size:.8rem;color:#ffffff8c}\n.row{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin:20px 0 28px;max-width:440px}\n.balloon{width:54px;height:68px;border-radius:50% 50% 45% 45%;position:relative;animation:sway 3s ease-in-out infinite}\n.balloon:nth-child(2n){animation-delay:-1s}.balloon:nth-child(3n){animation-delay:-2s}\n@keyframes sway{50%{transform:translateY(-6px) rotate(3deg)}}\n.balloon::after{content:'';position:absolute;left:50%;top:50%;width:14px;height:14px;transform:translate(-50%,-50%) rotate(45deg);background:#ffffff4d;border-radius:3px 0 0 0}\n.balloon.popped{opacity:0;transform:scale(1.6);pointer-events:none;transition:.25s;animation:none}\n.reason{width:100%;max-width:420px;padding:10px 16px;margin-top:8px;text-align:left;animation:settle .4s ease}\n@keyframes settle{from{opacity:0;transform:translateY(-8px) scale(.96)}to{opacity:1;transform:none}}\n.tl{position:relative;max-width:440px;width:100%;margin-top:18px;text-align:left;padding-left:34px}\n.tl::before{content:'';position:absolute;left:12px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--rose),#ffffff1a)}\n.tl li{list-style:none;position:relative;margin-bottom:16px;padding:12px 14px;opacity:0;animation:settle .6s forwards}\n.tl li .dot{position:absolute;left:-31px;top:12px;width:24px;height:24px;border-radius:50%;background:var(--bg2);border:2px solid var(--rose);display:flex;align-items:center;justify-content:center;font-size:.8rem}\n.tl b{display:block;font-family:var(--head);color:var(--blush)}\n.tl small{color:var(--gold);font-size:.75rem}\n.tl p{margin-top:4px;font-size:.9rem}\n.counter{max-width:440px;width:100%;margin-top:14px;padding:16px}\n.counter .big{font-family:var(--head);font-size:2.2rem;color:var(--blush)}\n.photo{background:#fff;padding:10px 10px 14px;border-radius:10px;width:min(290px,82vw);margin-top:18px;touch-action:pan-y;transform:rotate(-1.5deg);box-shadow:0 12px 34px #0007;cursor:pointer}\n.phwrap{position:relative;height:250px;border-radius:6px;overflow:hidden;background:linear-gradient(135deg,var(--blush),#c77dff)}\n.phwrap img{width:100%;height:100%;object-fit:cover;display:block}\n.phwrap .fb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:4rem}\n.photo .cap{display:block;color:#3b2a45;padding-top:10px;font-family:'Dancing Script',cursive;font-size:1.35rem}\n.photo .pdate{display:block;color:#8a7a92;font-size:.72rem}\n.nav{display:flex;gap:14px;align-items:center;margin-top:16px}\n.nav button{width:42px;height:42px;border-radius:50%;background:var(--glass);border:1px solid var(--line)}\n.dots{display:flex;gap:6px}.dots i{width:7px;height:7px;border-radius:50%;background:#ffffff40}.dots i.on{background:var(--rose)}\n.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;max-width:470px;width:100%;margin-top:18px}\n.coupon{padding:16px 12px;position:relative;min-height:128px;display:flex;flex-direction:column;align-items:center;gap:4px;transition:.3s}\n.coupon .ic{font-size:1.8rem}.coupon b{font-size:.9rem}.coupon small{color:#ffffff99;font-size:.72rem}\n.coupon.done{opacity:.6;border-style:dashed}\n.coupon.done::after{content:'Redeemed 💗';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-12deg);border:2px solid var(--rose);color:var(--rose);padding:3px 10px;border-radius:8px;font-weight:700;background:#140829cc;font-size:.85rem}\n.env{padding:14px 18px;width:100%;max-width:420px;text-align:left;display:flex;align-items:center;gap:12px;margin-top:10px}\n.env span:first-child{font-size:1.6rem}\n.env.read{opacity:.65}\n#modal{position:fixed;inset:0;background:#080312d9;z-index:95;display:flex;align-items:center;justify-content:center;padding:20px}\n#modal[hidden]{display:none}\n.paper{background:#fffdf7;color:#2c2233;max-width:440px;width:100%;border-radius:14px;padding:26px;line-height:1.75;text-align:left;max-height:82vh;overflow:auto;animation:settle .4s}\n.paper h2{color:var(--ink);margin-bottom:8px}\n.paper p{color:inherit}\n.envelope{font-size:5rem;background:linear-gradient(135deg,#e76f51,#e5446d);border-radius:14px;padding:18px 64px;margin-top:26px;animation:bob 2.6s ease-in-out infinite;box-shadow:0 10px 30px #0006}\n.letter{display:none;background:#fffdf7;color:#2c2233;max-width:480px;width:100%;border-radius:14px;padding:28px;margin-top:14px;text-align:left;line-height:1.75;box-shadow:0 14px 40px #0008}\n.letter h2{color:var(--ink)}.letter p{color:inherit;margin-top:12px}\n.caret::after{content:'▍';color:var(--ink);animation:blink .8s infinite}\n@keyframes blink{50%{opacity:0}}\n.sky{position:relative;width:100%;max-width:440px;height:260px;margin-top:16px;border-radius:18px;background:radial-gradient(circle at 50% 120%,var(--bg1),var(--bg3));border:1px solid var(--line);overflow:hidden}\n.star{position:absolute;font-size:1.6rem;transform:translate(-50%,-50%);animation:tw 2.4s ease-in-out infinite;padding:6px}\n.star.seen{filter:grayscale(.2) brightness(.7);animation:none;opacity:.8}\n@keyframes tw{50%{transform:translate(-50%,-50%) scale(1.25);filter:drop-shadow(0 0 8px #ffd9a0)}}\n#starText{min-height:84px;max-width:420px;margin-top:14px;padding:14px 16px;font-family:'Dancing Script',cursive;font-size:1.45rem;color:var(--gold)}\n.heart-tap{position:relative;margin-top:14px}\n.heart-tap .hint{display:block;margin-top:6px;font-size:.8rem;color:#ffffff99}\n.row2{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}\n@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}\n.shake{animation:shake .35s}\n@media (prefers-reduced-motion:reduce){.float-heart{display:none}.gift,.balloon,.envelope,.star,.flame{animation:none}.reason,.tl li,.paper{animation:none;opacity:1}}\n<\/style>\n<\/head>\n<body>\n<canvas id=\"heartfx\" aria-hidden=\"true\"><\/canvas>\n<canvas id=\"fx\" aria-hidden=\"true\"><\/canvas>\n<button id=\"mute\" aria-label=\"Toggle sound\" data-act=\"sound\">🔈<\/button>\n<div id=\"prog\" aria-hidden=\"true\"><\/div>\n\n<section class=\"scene\" id=\"gate\"><div style=\"font-size:3rem\">🔐<\/div><h2>A little secret first…<\/h2><p id=\"gateQ\"><\/p><input id=\"gateIn\" class=\"wishin\" autocomplete=\"off\" aria-label=\"Your answer\"><p class=\"tiny\" id=\"gateHint\"><\/p><button class=\"btn\" data-act=\"gate\">Open<\/button><\/section>\n\n<section class=\"scene\" id=\"countdown\"><div style=\"font-size:3rem\">⏳<\/div><h2>Your surprise is almost ready…<\/h2><p>It opens just for you, right on time.<\/p><div class=\"counter card\"><div class=\"big\" id=\"cdBig\">--<\/div><p class=\"tiny\">until it's your day 💗<\/p><\/div><\/section>\n\n<section class=\"scene\" id=\"intro\"><div class=\"gift\">🎁<\/div><p id=\"greet\" class=\"greet\"><\/p><p>A surprise for<\/p><h1 class=\"pink name\"><\/h1><p id=\"introLine\"><\/p><button class=\"btn\" data-act=\"start\">Unwrap it<\/button><\/section>\n\n<section class=\"scene\" id=\"splash\"><h1>Happy<br>Birthday<\/h1><p id=\"splashLine\"><\/p><\/section>\n\n<section class=\"scene\" id=\"cake\"><h2 id=\"wish\">Close your eyes &amp; make a wish<\/h2><input id=\"wishIn\" class=\"wishin\" maxlength=\"140\" placeholder=\"Whisper it here (only you will ever see it)\" aria-label=\"Your wish\"><button class=\"cake\" id=\"cakeBtn\" aria-label=\"Blow out the candle\" data-act=\"blow\"><i class=\"plate\"><\/i><i class=\"t1\"><\/i><i class=\"t2\"><\/i><i class=\"candle\"><\/i><i class=\"flame\"><\/i><i class=\"smoke\"><\/i><\/button><p class=\"tiny\" id=\"cakeHint\">Tap the cake to blow out the candle<\/p><\/section>\n\n<section class=\"scene\" id=\"balloons\"><h2>Pop the balloons 🎈<\/h2><p>Each one holds a reason you're loved.<\/p><div class=\"row\" id=\"row\"><\/div><div id=\"reasons\" style=\"display:contents\"><\/div><button class=\"btn\" id=\"balNext\" disabled data-act=\"next\">Keep going<\/button><\/section>\n\n<section class=\"scene\" id=\"story\"><h2>Our story, so far 💞<\/h2><p>Every chapter, because of you.<\/p><div class=\"counter card\" id=\"counter\" hidden><p class=\"tiny\" id=\"sinceLbl\"><\/p><div class=\"big\" id=\"cDays\"><\/div><p id=\"cYMD\"><\/p><p class=\"tiny\" id=\"cClock\"><\/p><\/div><ul class=\"tl\" id=\"tl\"><\/ul><button class=\"btn\" data-act=\"next\">Keep going<\/button><\/section>\n\n<section class=\"scene\" id=\"memories\"><h2>A walk down memory lane 📸<\/h2><p>Tap the photo, or swipe, to flip through<\/p><div class=\"photo\" id=\"photo\" data-act=\"photo\" data-arg=\"1\"><div class=\"phwrap\"><img id=\"img\" alt=\"\"><div class=\"fb\" id=\"fb\">💗<\/div><\/div><span class=\"cap\" id=\"cap\"><\/span><span class=\"pdate\" id=\"pdate\"><\/span><\/div><div class=\"nav\"><button aria-label=\"Previous photo\" data-act=\"photo\" data-arg=\"-1\">‹<\/button><div class=\"dots\" id=\"dots\"><\/div><button aria-label=\"Next photo\" data-act=\"photo\" data-arg=\"1\">›<\/button><\/div><button class=\"btn\" data-act=\"next\">Keep going<\/button><\/section>\n\n<section class=\"scene\" id=\"promises\"><h2>Love coupons 🎟️<\/h2><p>Yours to redeem, anytime. No expiry. No excuses.<\/p><div class=\"grid\" id=\"coupons\"><\/div><button class=\"btn\" data-act=\"next\">Keep going<\/button><\/section>\n\n<section class=\"scene\" id=\"whenopen\"><h2>Open when… 💌<\/h2><p>Little letters for the days you need them.<\/p><div id=\"envs\" style=\"width:100%;display:flex;flex-direction:column;align-items:center\"><\/div><button class=\"btn\" data-act=\"next\">Keep going<\/button><\/section>\n\n<section class=\"scene\" id=\"letterS\"><h2>One last thing, <span class=\"name\"><\/span>…<\/h2><button class=\"envelope\" id=\"env\" aria-label=\"Open your letter\" data-act=\"letter\">💌<\/button><div class=\"letter\" id=\"letter\" data-act=\"skip\"><h2>Dear <span class=\"name\"><\/span>,<\/h2><div id=\"typed\"><\/div><p id=\"sig\" class=\"script\" style=\"text-align:right;font-size:1.6rem;color:var(--ink)\"><\/p><\/div><button class=\"btn\" id=\"fin\" style=\"display:none\" data-act=\"next\">Continue<\/button><\/section>\n\n<section class=\"scene\" id=\"stars\"><h2 id=\"starsTitle\">Wishes for your year ✨<\/h2><p>Tap each star.<\/p><div class=\"sky\" id=\"sky\"><\/div><div id=\"starText\" class=\"card\" aria-live=\"polite\"><\/div><button class=\"btn\" id=\"starNext\" disabled data-act=\"next\">Almost there<\/button><\/section>\n\n<section class=\"scene\" id=\"finale\"><h1>Happy<br>Birthday<br><span class=\"pink name\"><\/span>!<\/h1><p id=\"foot\"><\/p><p class=\"script\" id=\"ily\" style=\"font-size:2rem;color:var(--gold)\"><\/p><p class=\"tiny\" id=\"wishBack\"><\/p>\n<button class=\"heart-tap\" id=\"tapHeart\" aria-label=\"Send a little love\" data-act=\"heart\"><span style=\"font-size:2.6rem\" id=\"hIcon\">🤍<\/span><span class=\"hint\" id=\"hHint\">tap for a little love<\/span><\/button>\n<div class=\"row2\"><button class=\"btn\" id=\"voiceBtn\" hidden data-act=\"voice\">🎙️ A message from <span class=\"sender\"><\/span><\/button><button class=\"btn soft\" data-act=\"card\">💌 Save your birthday card<\/button><button class=\"btn soft\" data-act=\"replay\">Replay<\/button><\/div><p class=\"tiny\" id=\"timestamp\" style=\"margin-top:16px\"><\/p><\/section>\n\n<div id=\"modal\" hidden role=\"dialog\" aria-modal=\"true\"><div class=\"paper\"><h2 id=\"mTitle\"><\/h2><div id=\"mBody\"><\/div><button class=\"btn\" data-act=\"close\">Close 💗<\/button><\/div><\/div>\n\n<script>\n/* The admin panel fills this in when it exports a single-file page; otherwise surprise.json is loaded. */\nwindow.__SURPRISE__ = /*__CFG__*/null;\n<\/script>\n<script>\nconst DEFAULTS = {\n  name: \"Simran\", sender: \"Yash\", since: \"\", unlockAt: \"\",\n  gate: { question: \"\", answer: \"\", hint: \"\" },\n  introLine: \"Made with love, just for you\", splashLine: \"to someone worth celebrating\", signature: \"With all my love,\",\n  theme: { preset: \"rose\", font: \"classic\" },\n  effects: { hearts: true, confetti: true, sparkles: true, melody: true },\n  sections: { balloons: true, story: true, memories: true, promises: true, openWhen: true, stars: true },\n  starsTitle: \"Wishes for your year ✨\",\n  reasons: [\"You remember the little things I forget.\",\"You believed in me when I didn't.\",\"You make ordinary days feel worth remembering.\",\"Your smile is my favorite sight in the world.\",\"You laugh at my terrible jokes anyway.\"],\n  timeline: [], memories: [], promises: [], openWhen: [], wishes: [],\n  letter: [\"Every year I try to find the perfect words and every year I fall short — so here is the honest version: you make my most ordinary days feel worth remembering. Happy birthday, my favorite person! May this year bring you everything your heart quietly wishes for.\"],\n  music: \"\", voice: \"\"\n};\nconst THEMES = {\n  rose:     { bg1:'#3a1566', bg2:'#1a0b33', bg3:'#0b0518', rose:'#ff7aa2', blush:'#ffb3c6', gold:'#ffd9a0', btnA:'#ff7b54', btnB:'#ff4d6d', splashA:'#ff2e63', splashB:'#c2185b', ink:'#c2185b' },\n  sunset:   { bg1:'#6a1b4d', bg2:'#2d0f2e', bg3:'#12060f', rose:'#ff8a65', blush:'#ffc1a6', gold:'#ffe08a', btnA:'#ff9a44', btnB:'#ff5e62', splashA:'#ff7e5f', splashB:'#d6336c', ink:'#c2410c' },\n  lavender: { bg1:'#3b2a7a', bg2:'#1b1442', bg3:'#0b0820', rose:'#b794ff', blush:'#d8c7ff', gold:'#ffe3a3', btnA:'#9b7bff', btnB:'#e056a0', splashA:'#7c5cff', splashB:'#d6409f', ink:'#6d28d9' },\n  ocean:    { bg1:'#0f3b66', bg2:'#0a1f3d', bg3:'#050d1f', rose:'#5ad1e6', blush:'#a8ecf5', gold:'#ffe9a8', btnA:'#2bb3d6', btnB:'#4f7cff', splashA:'#1fb6d4', splashB:'#3b5bdb', ink:'#0e7490' }\n};\nconst $ = id => document.getElementById(id);\nconst store = { mem: null,\n  get(k){ if(this.mem) return this.mem[k] == null ? null : this.mem[k]; try{ return localStorage.getItem('sb_' + k); }catch(e){ return null; } },\n  set(k, val){ if(this.mem){ this.mem[k] = val; return; } try{ localStorage.setItem('sb_' + k, val); }catch(e){} } };\n\nasync function loadConfig(){\n  if(window.__SURPRISE__) return window.__SURPRISE__;\n  try{ const r = await fetch('surprise.json?v=' + Date.now(), { cache:'no-store' }); if(r.ok) return await r.json(); }catch(e){}\n  return {};\n}\nfunction merge(user){\n  const c = Object.assign({}, DEFAULTS, user || {});\n  ['gate','theme','effects','sections'].forEach(k => { c[k] = Object.assign({}, DEFAULTS[k], (user && user[k]) || {}); });\n  return c;\n}\n\nfunction main(CONFIG){\nconst reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;\nconst preview = !!CONFIG.__preview;\nif(preview) store.mem = {};   /* previews never touch real saved state */\nconst FX = CONFIG.effects;\nconst colors = ['#ff4d6d','#ffbe0b','#3a86ff','#06d6a0','#c77dff'];\nconst heartEmoji = ['💗','💖','💕','🤍'];\nconst has = a => Array.isArray(a) && a.length;\nconst on = k => CONFIG.sections[k] !== false;\n\n/* theme + fonts + texts */\nconst th = THEMES[CONFIG.theme.preset] || THEMES.rose;\nconst rs = document.documentElement.style;\nObject.entries(th).forEach(([k, v]) => rs.setProperty('--' + k, v));\nif(CONFIG.theme.font === 'romantic') rs.setProperty('--head', \"'Dancing Script',cursive\");\ndocument.title = 'Happy Birthday, ' + CONFIG.name + ' 💗';\ndocument.querySelectorAll('.name').forEach(e => e.textContent = CONFIG.name);\ndocument.querySelectorAll('.sender').forEach(e => e.textContent = CONFIG.sender);\n$('introLine').textContent = CONFIG.introLine; $('splashLine').textContent = CONFIG.splashLine;\n$('foot').textContent = 'Made with love, just for you — ' + CONFIG.sender + ' ✨';\n$('ily').textContent = 'I love you, ' + CONFIG.name + '.';\n$('starsTitle').textContent = CONFIG.starsTitle;\n\n/* scene flow (empty or switched-off sections are skipped) */\nconst flow = ['intro','splash','cake']\n  .concat(on('balloons') && has(CONFIG.reasons) ? ['balloons'] : [])\n  .concat(on('story') && (has(CONFIG.timeline) || CONFIG.since) ? ['story'] : [])\n  .concat(on('memories') && has(CONFIG.memories) ? ['memories'] : [])\n  .concat(on('promises') && has(CONFIG.promises) ? ['promises'] : [])\n  .concat(on('openWhen') && has(CONFIG.openWhen) ? ['whenopen'] : [])\n  .concat(has(CONFIG.letter) ? ['letterS'] : [])\n  .concat(on('stars') && has(CONFIG.wishes) ? ['stars'] : [])\n  .concat(['finale']);\nlet current = null;\nconst prog = $('prog');\nflow.forEach(() => prog.appendChild(document.createElement('i')));\nfunction go(id){\n  current = id;\n  document.querySelectorAll('.scene').forEach(s => s.classList.toggle('active', s.id === id));\n  const i = flow.indexOf(id);\n  [...prog.children].forEach((d, k) => d.classList.toggle('on', i >= 0 && k <= i));\n  prog.style.visibility = (i <= 0) ? 'hidden' : 'visible';\n  const sc = $(id); if(sc) sc.scrollTop = 0;\n  if(id === 'story') enterStory();\n  if(id === 'finale') enterFinale();\n}\nfunction next(){ const i = flow.indexOf(current); if(i >= 0 && i < flow.length - 1) go(flow[i + 1]); }\n\n/* sound */\nlet soundOn = store.get('sound') !== 'off', actx;\n$('mute').textContent = soundOn ? '🔈' : '🔇';\nfunction ctx(){ try{ actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if(actx.state === 'suspended') actx.resume(); return actx; }catch(e){ return null; } }\nfunction toggleSound(){ soundOn = !soundOn; store.set('sound', soundOn ? 'on' : 'off'); $('mute').textContent = soundOn ? '🔈' : '🔇'; if(music && musicOK){ soundOn ? music.play().catch(()=>{}) : music.pause(); } }\nfunction tone(f, t0, dur, vol = .16, type = 'sine'){\n  const a = ctx(); if(!a) return;\n  const o = a.createOscillator(), g = a.createGain();\n  o.type = type; o.frequency.value = f;\n  g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .03); g.gain.exponentialRampToValueAtTime(.001, t0 + dur);\n  o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + dur + .05);\n}\nfunction chime(freqs = [660, 880], dur = .35){ if(!soundOn) return; const a = ctx(); if(!a) return; freqs.forEach((f, i) => tone(f, a.currentTime + i * .09, dur)); }\nfunction happyBirthdayTune(){\n  if(!soundOn || !FX.melody) return; const a = ctx(); if(!a) return;\n  const N = { C4:261.63, D4:293.66, E4:329.63, F4:349.23, G4:392, A4:440, Bb4:466.16, C5:523.25 };\n  const seq = [['C4',.75],['C4',.25],['D4',1],['C4',1],['F4',1],['E4',2],['C4',.75],['C4',.25],['D4',1],['C4',1],['G4',1],['F4',2],['C4',.75],['C4',.25],['C5',1],['A4',1],['F4',1],['E4',1],['D4',1],['Bb4',.75],['Bb4',.25],['A4',1],['F4',1],['G4',1],['F4',2]];\n  let t = a.currentTime + .1; const beat = .5;\n  seq.forEach(([n, b]) => { tone(N[n], t, b * beat * 1.4, .15, 'triangle'); t += b * beat; });\n}\nlet music = null, musicOK = false, voice = null, voiceOK = false;\nfunction loadAudio(src, onOk){ if(!src) return null; try{ const a = new Audio(); a.preload = 'auto'; a.addEventListener('canplaythrough', onOk, { once:true }); a.src = src; return a; }catch(e){ return null; } }\nmusic = loadAudio(CONFIG.music, () => { musicOK = true; music.loop = true; music.volume = .5; });\nvoice = loadAudio(CONFIG.voice, () => { voiceOK = true; });\ndocument.addEventListener('visibilitychange', () => { if(music && musicOK){ if(document.hidden) music.pause(); else if(soundOn && current && current !== 'intro') music.play().catch(()=>{}); } });\nfunction playVoice(){ if(!voice || !voiceOK) return; if(music && musicOK) music.volume = .15; voice.currentTime = 0; voice.play().catch(()=>{}); voice.onended = () => { if(music && musicOK) music.volume = .5; }; }\n\n/* floating hearts + sparkles */\nconst heartLayer = document.createElement('div');\nheartLayer.style.cssText = 'position:fixed;inset:0;overflow:hidden;z-index:1;pointer-events:none';\ndocument.body.insertBefore(heartLayer, document.body.firstChild);\nfunction spawnFloatHeart(){\n  if(document.hidden) return;\n  const h = document.createElement('span'); h.className = 'float-heart';\n  h.textContent = heartEmoji[Math.floor(Math.random() * heartEmoji.length)];\n  const dur = 9 + Math.random() * 9;\n  h.style.left = Math.random() * 100 + 'vw'; h.style.fontSize = (.8 + Math.random() * 1.1) + 'rem';\n  h.style.setProperty('--drift', (Math.random() * 80 - 40) + 'px'); h.style.animationDuration = dur + 's';\n  heartLayer.appendChild(h); setTimeout(() => h.remove(), dur * 1000 + 500);\n}\nif(!reduce && FX.hearts){ for(let i = 0; i < 6; i++) setTimeout(spawnFloatHeart, i * 1400); setInterval(spawnFloatHeart, 2600); }\nfunction sparkle(x, y, n = 6){\n  if(reduce || !FX.sparkles) return;\n  for(let i = 0; i < n; i++){\n    const s = document.createElement('span'); s.textContent = i % 2 ? '✨' : '💗';\n    s.style.cssText = `position:fixed;left:${x}px;top:${y}px;font-size:${.7 + Math.random() * .6}rem;pointer-events:none;z-index:85;transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .8s`;\n    document.body.appendChild(s);\n    const ang = Math.random() * Math.PI * 2, d = 25 + Math.random() * 40;\n    requestAnimationFrame(() => { s.style.transform = `translate(${Math.cos(ang) * d}px,${Math.sin(ang) * d - 20}px)`; s.style.opacity = '0'; });\n    setTimeout(() => s.remove(), 900);\n  }\n}\ndocument.addEventListener('pointerdown', e => { if(!e.target.closest('input,textarea')) sparkle(e.clientX, e.clientY, 4); });\n\n/* gate / countdown / intro */\nfunction timeGreeting(){ const h = new Date().getHours(); return (h < 5 ? 'Still up, ' : h < 12 ? 'Good morning, ' : h < 17 ? 'Good afternoon, ' : h < 21 ? 'Good evening, ' : 'Good night, ') + CONFIG.name + ' 💗'; }\n$('greet').textContent = timeGreeting();\nconst unlockTime = (!preview && CONFIG.unlockAt) ? new Date(CONFIG.unlockAt).getTime() : NaN;\nfunction afterGate(){ if(!isNaN(unlockTime) && Date.now() < unlockTime){ go('countdown'); tickCountdown(); } else go('intro'); }\nfunction tickCountdown(){\n  const ms = unlockTime - Date.now();\n  if(ms <= 0){ go('intro'); chime([523, 659, 784]); return; }\n  const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4), s = Math.floor(ms % 6e4 / 1e3);\n  $('cdBig').textContent = (d ? d + 'd ' : '') + String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');\n  setTimeout(tickCountdown, 1000);\n}\nfunction tryGate(){\n  if($('gateIn').value.trim().toLowerCase() === CONFIG.gate.answer.trim().toLowerCase()){ afterGate(); return; }\n  $('gateIn').classList.remove('shake'); void $('gateIn').offsetWidth; $('gateIn').classList.add('shake');\n  $('gateHint').textContent = CONFIG.gate.hint ? 'Hint: ' + CONFIG.gate.hint : 'Not quite — think about us 💗';\n}\n$('gateIn').addEventListener('keydown', e => { if(e.key === 'Enter') tryGate(); });\nfunction start(){\n  if(music && musicOK && soundOn) music.play().catch(()=>{});\n  chime([523, 659]); go('splash'); setTimeout(() => { if(current === 'splash') next(); }, 2200);\n}\n\n/* cake + wish */\nlet blown = false;\nfunction blow(){\n  if(blown) return; blown = true;\n  const wish = $('wishIn').value.trim(); if(wish) store.set('wish', wish);\n  $('wishIn').style.display = 'none'; $('cakeHint').style.display = 'none';\n  $('cakeBtn').classList.add('out');\n  $('wish').textContent = wish ? 'Your wish is safe with me 🤫🎉' : 'Happy Birthday, ' + CONFIG.name + '! 🎉';\n  happyBirthdayTune(); confetti();\n  setTimeout(() => { if(current === 'cake') next(); }, 4200);\n}\n\n/* balloons */\nlet popped = 0;\nCONFIG.reasons.forEach((t, i) => {\n  const b = document.createElement('button'); b.className = 'balloon'; b.setAttribute('aria-label', 'Balloon ' + (i + 1)); b.style.background = colors[i % 5];\n  b.addEventListener('click', e => {\n    if(b.classList.contains('popped')) return;\n    b.classList.add('popped'); chime([440 + i * 30]); sparkle(e.clientX || innerWidth / 2, e.clientY || innerHeight / 2, 8);\n    const c = document.createElement('div'); c.className = 'reason card'; c.textContent = '💗 ' + t; $('reasons').appendChild(c);\n    if(c.scrollIntoView) c.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });\n    if(++popped === CONFIG.reasons.length){ $('balNext').disabled = false; chime([659, 784, 988]); }\n  });\n  $('row').appendChild(b);\n});\nif(!CONFIG.reasons.length || preview) $('balNext').disabled = false;\n\n/* story + counter */\nlet storyBuilt = false, counterTimer = null;\nfunction diffYMD(a, b){\n  let y = b.getFullYear() - a.getFullYear(), m = b.getMonth() - a.getMonth(), d = b.getDate() - a.getDate();\n  if(d < 0){ m--; d += new Date(b.getFullYear(), b.getMonth(), 0).getDate(); }\n  if(m < 0){ y--; m += 12; }\n  return { y, m, d };\n}\nfunction enterStory(){\n  if(!storyBuilt){\n    storyBuilt = true;\n    CONFIG.timeline.forEach((t, i) => {\n      const li = document.createElement('li'); li.className = 'card'; li.style.animationDelay = (.25 + i * .45) + 's';\n      const dot = document.createElement('span'); dot.className = 'dot'; dot.textContent = t.icon || '💗';\n      const b = document.createElement('b'); b.textContent = t.title || '';\n      li.append(dot, b);\n      if(t.date){ const s = document.createElement('small'); s.textContent = t.date; li.appendChild(s); }\n      const p = document.createElement('p'); p.textContent = t.text || ''; li.appendChild(p);\n      $('tl').appendChild(li);\n    });\n  }\n  const since = CONFIG.since ? new Date(CONFIG.since + 'T00:00:00') : null;\n  if(since && !isNaN(since)){\n    $('counter').hidden = false; $('sinceLbl').textContent = 'Together since ' + since.toLocaleDateString(undefined, { day:'numeric', month:'long', year:'numeric' });\n    const tick = () => {\n      const now = new Date(), days = Math.max(0, Math.floor((now - since) / 864e5)), r = diffYMD(since, now);\n      $('cDays').textContent = days.toLocaleString() + ' days of us';\n      $('cYMD').textContent = `${r.y} year${r.y === 1 ? '' : 's'}, ${r.m} month${r.m === 1 ? '' : 's'}, ${r.d} day${r.d === 1 ? '' : 's'} — and counting 💗`;\n      const ms = now - since;\n      $('cClock').textContent = `${Math.floor(ms % 864e5 / 36e5)}h ${Math.floor(ms % 36e5 / 6e4)}m ${Math.floor(ms % 6e4 / 1e3)}s today`;\n    };\n    tick(); clearInterval(counterTimer); counterTimer = setInterval(tick, 1000);\n  }\n}\n\n/* memories */\nlet idx = 0;\nCONFIG.memories.forEach(() => $('dots').appendChild(document.createElement('i')));\nfunction showPhoto(){\n  const m = CONFIG.memories[idx]; if(!m) return;\n  const img = $('img'), fb = $('fb');\n  img.style.display = 'none'; fb.style.display = 'flex'; fb.textContent = heartEmoji[idx % heartEmoji.length];\n  img.onload = () => { img.style.display = 'block'; fb.style.display = 'none'; };\n  img.onerror = () => { img.style.display = 'none'; fb.style.display = 'flex'; };\n  img.alt = m.caption || 'A memory of us'; img.src = m.src || '';\n  $('cap').textContent = m.caption || ''; $('pdate').textContent = m.date || '';\n  [...$('dots').children].forEach((d, k) => d.classList.toggle('on', k === idx));\n}\nfunction photoStep(n){ if(!CONFIG.memories.length) return; idx = (idx + n + CONFIG.memories.length) % CONFIG.memories.length; showPhoto(); chime([587 + idx * 40], .25); }\nshowPhoto();\n(function swipe(){\n  let x0 = null, moved = false; const el = $('photo');\n  el.addEventListener('pointerdown', e => { x0 = e.clientX; moved = false; });\n  el.addEventListener('pointerup', e => { if(x0 === null) return; const dx = e.clientX - x0; x0 = null; if(Math.abs(dx) > 40){ moved = true; photoStep(dx < 0 ? 1 : -1); } });\n  el.addEventListener('click', e => { if(moved){ e.stopImmediatePropagation(); moved = false; } }, true);\n})();\n\n/* coupons */\nlet redeemed = []; try{ redeemed = JSON.parse(store.get('redeemed') || '[]'); }catch(e){}\nCONFIG.promises.forEach((p, i) => {\n  const b = document.createElement('button'); b.className = 'coupon card' + (redeemed.includes(i) ? ' done' : '');\n  const ic = document.createElement('span'); ic.className = 'ic'; ic.textContent = p.icon || '🎟️';\n  const t = document.createElement('b'); t.textContent = p.title || '';\n  const s = document.createElement('small'); s.textContent = p.text || '';\n  b.append(ic, t, s);\n  b.addEventListener('click', e => {\n    if(b.classList.contains('done')) return;\n    b.classList.add('done'); redeemed.push(i); store.set('redeemed', JSON.stringify(redeemed));\n    chime([784, 988, 1319]); sparkle(e.clientX || innerWidth / 2, e.clientY || innerHeight / 2, 10);\n  });\n  $('coupons').appendChild(b);\n});\n\n/* open when… */\nlet readLetters = []; try{ readLetters = JSON.parse(store.get('read') || '[]'); }catch(e){}\nlet lastFocus = null;\nCONFIG.openWhen.forEach((o, i) => {\n  const b = document.createElement('button'); b.className = 'env card' + (readLetters.includes(i) ? ' read' : '');\n  const a = document.createElement('span'); a.textContent = readLetters.includes(i) ? '💌' : '✉️';\n  const t = document.createElement('span'); t.textContent = o.title || '';\n  b.append(a, t);\n  b.addEventListener('click', () => {\n    lastFocus = b; $('mTitle').textContent = (o.icon || '💌') + ' ' + (o.title || ''); $('mBody').textContent = '';\n    String(o.text || '').split(/\\n+/).forEach(line => { const p = document.createElement('p'); p.textContent = line; $('mBody').appendChild(p); });\n    $('modal').hidden = false; chime([659, 784]);\n    b.classList.add('read'); a.textContent = '💌'; if(!readLetters.includes(i)){ readLetters.push(i); store.set('read', JSON.stringify(readLetters)); }\n    $('modal').querySelector('.btn').focus();\n  });\n  $('envs').appendChild(b);\n});\nfunction closeModal(){ $('modal').hidden = true; if(lastFocus) lastFocus.focus(); }\ndocument.addEventListener('keydown', e => { if(e.key === 'Escape' && !$('modal').hidden) closeModal(); });\n\n/* the letter */\nlet typing = false, skip = false;\nfunction skipTyping(){ if(typing) skip = true; }\nasync function openLetter(){\n  $('env').style.display = 'none'; $('letter').style.display = 'block'; chime([659, 784]);\n  typing = true; skip = preview;\n  const wait = ms => new Promise(r => setTimeout(r, ms));\n  for(const para of CONFIG.letter){\n    const p = document.createElement('p'); p.className = 'caret'; $('typed').appendChild(p);\n    for(let n = 1; n <= para.length; n++){\n      p.textContent = skip ? para : para.slice(0, n);\n      if(skip) break;\n      const ch = para[n - 1]; await wait(/[.!?]/.test(ch) ? 260 : /[,—]/.test(ch) ? 130 : 26);\n    }\n    p.textContent = para; p.classList.remove('caret');\n    if(!skip) await wait(380);\n  }\n  typing = false;\n  $('sig').textContent = (CONFIG.signature || 'With all my love,') + ' ' + CONFIG.sender + ' 💗';\n  $('fin').style.display = 'block';\n}\n\n/* wishes: star sky */\nconst starPos = [[16,28],[36,14],[58,30],[80,16],[26,62],[52,68],[78,56],[44,42],[10,80],[90,76],[66,84],[88,40]];\nlet starsSeen = 0;\nCONFIG.wishes.forEach((w, i) => {\n  const s = document.createElement('button'); s.className = 'star'; s.textContent = '⭐'; s.setAttribute('aria-label', 'Wish ' + (i + 1));\n  const [x, y] = starPos[i % starPos.length]; s.style.left = x + '%'; s.style.top = y + '%'; s.style.animationDelay = (i * .3) + 's';\n  s.addEventListener('click', e => {\n    $('starText').textContent = w; chime([880 + i * 55, 1175 + i * 55], .6); sparkle(e.clientX || innerWidth / 2, e.clientY || innerHeight / 2, 6);\n    if(!s.classList.contains('seen')){ s.classList.add('seen'); if(++starsSeen === CONFIG.wishes.length){ $('starNext').disabled = false; $('starNext').textContent = 'Continue'; } }\n  });\n  $('sky').appendChild(s);\n});\nif(!CONFIG.wishes.length || preview) $('starNext').disabled = false;\n\n/* finale */\nlet loveSent = 0;\nfunction burstHeart(e){\n  chime([988, 1319], .5); loveSent++;\n  $('hHint').textContent = loveSent === 1 ? 'tap again…' : loveSent < 5 ? loveSent + ' hearts sent 💕' : loveSent + ' hearts… and there are many more where those came from 💖';\n  $('hIcon').textContent = loveSent < 3 ? '🤍' : loveSent < 6 ? '💗' : '❤️';\n  if(reduce) return;\n  const n = 14, x = (e && e.clientX) || innerWidth / 2, y = (e && e.clientY) || innerHeight / 2;\n  for(let i = 0; i < n; i++){\n    const h = document.createElement('span'); h.textContent = heartEmoji[i % heartEmoji.length];\n    h.style.cssText = `position:fixed;left:${x}px;top:${y}px;font-size:${1 + Math.random()}rem;pointer-events:none;z-index:85;transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .9s`;\n    document.body.appendChild(h);\n    const ang = Math.PI * 2 * i / n, dist = 60 + Math.random() * 90;\n    requestAnimationFrame(() => { h.style.transform = `translate(${Math.cos(ang) * dist}px,${Math.sin(ang) * dist - 40}px) scale(1.3)`; h.style.opacity = '0'; });\n    setTimeout(() => h.remove(), 950);\n  }\n}\nfunction enterFinale(){\n  confetti(); setTimeout(heartFormation, 600);\n  const w = store.get('wish'); if(w) $('wishBack').textContent = 'Your wish — “' + w + '” — is sealed with the stars ✨';\n  $('timestamp').textContent = 'Opened with love on ' + new Date().toLocaleDateString(undefined, { day:'numeric', month:'long', year:'numeric' });\n  if(voice && voiceOK) $('voiceBtn').hidden = false;\n}\nfunction heartPath(c, s){ c.beginPath(); c.moveTo(0, s * .3); c.bezierCurveTo(0, 0, -s * .5, 0, -s * .5, s * .3); c.bezierCurveTo(-s * .5, s * .6, 0, s * .8, 0, s); c.bezierCurveTo(0, s * .8, s * .5, s * .6, s * .5, s * .3); c.bezierCurveTo(s * .5, 0, 0, 0, 0, s * .3); c.closePath(); }\nfunction confetti(){\n  if(reduce || !FX.confetti) return; const c = $('fx'); let x; try{ x = c.getContext('2d'); }catch(e){} if(!x) return;\n  c.width = innerWidth; c.height = innerHeight;\n  const p = Array.from({ length: 110 }, (_, i) => ({ x: Math.random() * c.width, y: -Math.random() * c.height / 2, v: 2.6 + Math.random() * 3.6, r: Math.random() * Math.PI * 2, rv: (Math.random() - .5) * .2, s: 8 + Math.random() * 7, c: colors[i % 5] }));\n  let f = 0;\n  (function draw(){ x.clearRect(0, 0, c.width, c.height); if(++f > 240) return; p.forEach(q => { q.y += q.v; q.r += q.rv; x.save(); x.translate(q.x, q.y); x.rotate(q.r); x.fillStyle = q.c; heartPath(x, q.s); x.fill(); x.restore(); }); requestAnimationFrame(draw); })();\n}\nfunction heartFormation(){\n  if(reduce || !FX.confetti || current !== 'finale') return; const c = $('heartfx'); let x; try{ x = c.getContext('2d'); }catch(e){} if(!x) return;\n  c.width = innerWidth; c.height = innerHeight;\n  const N = 150, S = Math.min(innerWidth, innerHeight) / 44, cx = innerWidth / 2, cy = innerHeight * .46;\n  const pts = Array.from({ length: N }, (_, i) => {\n    const t = i / N * Math.PI * 2;\n    return { tx: cx + S * 16 * Math.pow(Math.sin(t), 3), ty: cy - S * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)), x: Math.random() * c.width, y: Math.random() * c.height, ph: Math.random() * 6 };\n  });\n  let f = 0;\n  (function draw(){\n    if(current !== 'finale' || f > 520){ x.clearRect(0, 0, c.width, c.height); return; }\n    x.clearRect(0, 0, c.width, c.height); f++;\n    pts.forEach(q => {\n      q.x += (q.tx - q.x) * .035; q.y += (q.ty - q.y) * .035;\n      x.fillStyle = `rgba(255,150,185,${.35 + .35 * Math.sin(f / 12 + q.ph)})`; x.shadowColor = th.rose; x.shadowBlur = 10;\n      x.beginPath(); x.arc(q.x, q.y, 2.2, 0, 6.3); x.fill();\n    });\n    requestAnimationFrame(draw);\n  })();\n}\nfunction saveCard(){\n  const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const x = c.getContext('2d'); if(!x) return;\n  const g = x.createLinearGradient(0, 0, 1080, 1350); g.addColorStop(0, th.bg1); g.addColorStop(1, th.splashB); x.fillStyle = g; x.fillRect(0, 0, 1080, 1350);\n  for(let i = 0; i < 40; i++){ x.save(); x.translate(Math.random() * 1080, Math.random() * 1350); x.globalAlpha = .12 + Math.random() * .15; x.fillStyle = '#fff'; heartPath(x, 20 + Math.random() * 50); x.fill(); x.restore(); }\n  x.textAlign = 'center'; x.fillStyle = th.gold; x.font = 'italic 64px \"Dancing Script\", cursive'; x.fillText('with all my love', 540, 250);\n  x.fillStyle = '#fff'; x.font = '700 130px \"Playfair Display\", Georgia, serif'; x.fillText('Happy', 540, 520); x.fillText('Birthday', 540, 670);\n  x.fillStyle = th.blush; x.font = '700 150px \"Playfair Display\", Georgia, serif'; x.fillText(CONFIG.name, 540, 880);\n  x.save(); x.translate(540, 960); x.fillStyle = th.rose; heartPath(x, 130); x.fill(); x.restore();\n  x.fillStyle = '#fff'; x.font = '44px Poppins, sans-serif'; x.fillText('Forever yours, ' + CONFIG.sender, 540, 1210);\n  x.fillStyle = '#ffffffaa'; x.font = '30px Poppins, sans-serif'; x.fillText(new Date().toLocaleDateString(undefined, { day:'numeric', month:'long', year:'numeric' }), 540, 1270);\n  c.toBlob(b => { if(!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'Happy-Birthday-' + CONFIG.name + '.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); chime([784, 988, 1319]); });\n}\n\n/* one place for every button */\nconst ACT = {\n  sound: toggleSound, gate: tryGate, start, blow, next, letter: openLetter, skip: skipTyping, heart: burstHeart, voice: playVoice,\n  card: saveCard, replay: () => location.reload(), close: closeModal,\n  photo: (e, el) => photoStep(parseInt(el.dataset.arg, 10) || 1)\n};\ndocument.addEventListener('click', e => {\n  if(e.target.id === 'modal'){ closeModal(); return; }\n  const el = e.target.closest('[data-act]'); if(el && ACT[el.dataset.act]) ACT[el.dataset.act](e, el);\n});\n\n/* hooks for the admin panel's live preview */\nwindow.__sb = { go, flow: flow.slice(), get current(){ return current; } };\n\n/* boot */\nif(preview && CONFIG.__previewScene && flow.includes(CONFIG.__previewScene)) go(CONFIG.__previewScene);\nelse if(!preview && CONFIG.gate.question && CONFIG.gate.answer){ $('gateQ').textContent = CONFIG.gate.question; go('gate'); }\nelse afterGate();\n}\n\nloadConfig().then(c => main(merge(c)));\n<\/script>\n<\/body>\n<\/html>\n";
+
+/* ============================= helpers ============================= */
+const $ = (s, r = document) => r.querySelector(s);
+const clone = o => JSON.parse(JSON.stringify(o));
+function h(tag, attrs, ...kids){
+  const e = document.createElement(tag);
+  for(const [k, v] of Object.entries(attrs || {})){
+    if(k === 'class') e.className = v; else if(k === 'text') e.textContent = v;
+    else if(k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if(v === true) e.setAttribute(k, ''); else if(v !== false && v != null) e.setAttribute(k, v);
+  }
+  kids.flat(Infinity).forEach(c => { if(c != null) e.append(c.nodeType ? c : document.createTextNode(c)); });
+  return e;
+}
+const uid = () => Math.random().toString(36).slice(2, 10);
+const fmtSize = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const toDataURL = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
+const toBase64 = async blob => (await toDataURL(blob)).split(',')[1];
+const textB64 = s => btoa(unescape(encodeURIComponent(s)));
+
+/* ============================= sample content ============================= */
+const SAMPLE = {
+  name: 'Simran', sender: 'Yash', since: '', unlockAt: '',
+  gate: { question: '', answer: '', hint: '' },
+  introLine: 'Made with love, just for you', splashLine: 'to someone worth celebrating', signature: 'With all my love,',
+  theme: { preset: 'rose', font: 'classic' },
+  effects: { hearts: true, confetti: true, sparkles: true, melody: true },
+  sections: { balloons: true, story: true, memories: true, promises: true, openWhen: true, stars: true },
+  starsTitle: 'Wishes for your year ✨',
+  reasons: ["You remember the little things I forget.","You believed in me when I didn't.","You make ordinary days feel worth remembering.","Your smile is my favorite sight in the world.","You laugh at my terrible jokes anyway.","You're gentle with people who don't always deserve it.","Home feels like wherever you are.","You make me want to be better — and love me when I'm not."],
+  timeline: [
+    { icon:'🌱', title:'Where it began', date:'', text:"Some moments don't announce themselves. I just remember thinking: I want to know this person." },
+    { icon:'💬', title:'When talking became my favorite part of the day', date:'', text:'Every message, every call — I started living for them.' },
+    { icon:'💞', title:'When I knew', date:'', text:'Somewhere between the small talk and the big laughs, you became home.' },
+    { icon:'🌅', title:'Every day since', date:'', text:'Not perfect — better. Real, and ours.' },
+    { icon:'✨', title:'Today', date:'', text:"Another year of you, and I'm still the luckiest person I know." }],
+  memories: [],
+  promises: [
+    { icon:'🚶‍♀️', title:'One long walk', text:'No phones, just us' }, { icon:'🍰', title:'Your favorite dessert', text:'Whenever you crave it' },
+    { icon:'🎬', title:'Movie night', text:"You pick. I won't complain." }, { icon:'🫂', title:'A big hug', text:'On demand, no questions' },
+    { icon:'🗓️', title:'A day I plan', text:'You just show up' }, { icon:'👂', title:'Full attention', text:"I'll listen. Properly." }],
+  openWhen: [
+    { icon:'🥺', title:'Open when you miss me', text:"Close your eyes. I'm closer than the distance says. Think of the last time we laughed until it hurt — I'm laughing right there with you. Call me. I'll answer." },
+    { icon:'🌧️', title:'Open when you feel low', text:"You don't have to be strong today. You carry so much so gracefully, and I see it. Rest. I'm proud of you, and I'm staying." },
+    { icon:'😄', title:'Open when you need a smile', text:"Why did the birthday girl bring a ladder? Because she's reaching new heights this year. (Told you my jokes were terrible. You're smiling anyway.)" },
+    { icon:'🌙', title:"Open when you can't sleep", text:'Breathe in for four, out for six. Think of one good thing from today. Now think of me, thinking of you. Goodnight, my love.' }],
+  wishes: ['May your mornings be slow and your coffee warm.','May the people who love you show it loudly.',"May every dream you've been quietly carrying get its turn.",'May you laugh until your cheeks hurt, often.','May you always feel as precious as you are.','May you rest without guilt and rise without fear.','And may you always, always have me by your side.'],
+  letter: ['Every year I try to find the perfect words and every year I fall short — so here is the honest version: you make my most ordinary days feel worth remembering.','Thank you for the patience you never announce, the care you never keep score of, and the way you make home feel like a person instead of a place.',"Whatever this year brings, I want to be the one holding your hand through it — celebrating your wins loudly, and sitting beside you quietly when things feel heavy.",'Happy birthday, my favorite person! May this year bring you everything your heart quietly wishes for.'],
+  musicId: null, voiceId: null
+};
+const GH_DEFAULT = { owner: 'mountliterazeeschoolj-max', repo: 'Mlzs-school-forms-portal', branch: 'main', folder: 'simran-bday', siteUrl: '' };
+
+/* ============================= state + storage (IndexedDB, with in-memory fallback) ============================= */
+let cfg = clone(SAMPLE), gh = Object.assign({}, GH_DEFAULT);
+const media = new Map();            /* id -> { blob, name, type, url } */
+const mem = new Map();
+let dbp = null;
+function idb(){
+  if(dbp) return dbp;
+  dbp = new Promise((res, rej) => {
+    if(!window.indexedDB) return rej(new Error('no idb'));
+    const rq = indexedDB.open('birthday-surprise-admin', 1);
+    rq.onupgradeneeded = () => rq.result.createObjectStore('kv');
+    rq.onsuccess = () => res(rq.result); rq.onerror = () => rej(rq.error);
+  });
+  return dbp;
+}
+async function kvGet(k){ try{ const d = await idb(); return await new Promise((res, rej) => { const r = d.transaction('kv').objectStore('kv').get(k); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }catch(e){ return mem.get(k); } }
+async function kvSet(k, v){ try{ const d = await idb(); await new Promise((res, rej) => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); }catch(e){ mem.set(k, v); } }
+async function kvDel(k){ try{ const d = await idb(); await new Promise((res, rej) => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').delete(k); t.oncomplete = res; t.onerror = () => rej(t.error); }); }catch(e){ mem.delete(k); } }
+
+let saveTimer = null;
+let SYNC = [];
+function changed(){
+  SYNC.forEach(f => f());
+  $('#saved').textContent = 'Saving…'; $('#saved').style.color = '#b66d00';
+  clearTimeout(saveTimer); saveTimer = setTimeout(async () => {
+    await kvSet('cfg', clone(cfg)); await kvSet('gh', { owner: gh.owner, repo: gh.repo, branch: gh.branch, folder: gh.folder, siteUrl: gh.siteUrl });
+    $('#saved').textContent = 'Saved on this device ✓'; $('#saved').style.color = '';
+  }, 500);
+  schedulePreview();
+}
+async function addMedia(blob, name, type){
+  const id = uid(); const m = { blob, name, type: type || blob.type, url: URL.createObjectURL(blob) };
+  media.set(id, m); await kvSet('m:' + id, { blob, name, type: m.type }); return id;
+}
+async function dropMedia(id){ const m = media.get(id); if(m){ URL.revokeObjectURL(m.url); media.delete(id); } await kvDel('m:' + id); }
+async function loadProject(){
+  const saved = await kvGet('cfg');
+  if(saved){
+    cfg = Object.assign(clone(SAMPLE), saved);
+    ['gate','theme','effects','sections'].forEach(k => cfg[k] = Object.assign({}, SAMPLE[k], saved[k] || {}));
+    const ids = [...cfg.memories.map(m => m.id), cfg.musicId, cfg.voiceId].filter(Boolean);
+    for(const id of ids){ const r = await kvGet('m:' + id); if(r && r.blob) media.set(id, { blob: r.blob, name: r.name, type: r.type, url: URL.createObjectURL(r.blob) }); }
+    cfg.memories = cfg.memories.filter(m => media.has(m.id));
+    if(cfg.musicId && !media.has(cfg.musicId)) cfg.musicId = null;
+    if(cfg.voiceId && !media.has(cfg.voiceId)) cfg.voiceId = null;
+  }
+  const g = await kvGet('gh'); if(g) gh = Object.assign({}, GH_DEFAULT, g);
+  try{ const t = localStorage.getItem('sbadmin_token'); if(t){ gh.token = t; gh.remember = true; } }catch(e){}
+}
+
+/* ============================= building the surprise ============================= */
+const AUDIO_EXT = { 'audio/mpeg':'mp3', 'audio/mp3':'mp3', 'audio/mp4':'m4a', 'audio/x-m4a':'m4a', 'audio/aac':'aac', 'audio/webm':'webm', 'audio/ogg':'ogg', 'audio/wav':'wav', 'audio/x-wav':'wav' };
+function mediaPath(id, role, n){
+  const m = media.get(id); const type = (m.type || '').split(';')[0];
+  if(role === 'photo') return 'media/photo-' + String(n + 1).padStart(2, '0') + '.jpg';
+  const ext = AUDIO_EXT[type] || (m.name.split('.').pop() || 'mp3').toLowerCase();
+  return 'media/' + role + '.' + ext;
+}
+async function exportConfig(mode){
+  const c = clone(cfg);
+  const url = async (id, role, n) => {
+    const m = media.get(id); if(!m) return '';
+    if(mode === 'preview') return m.url;
+    if(mode === 'inline') return await toDataURL(m.blob);
+    return mediaPath(id, role, n);
+  };
+  c.memories = [];
+  for(let i = 0; i < cfg.memories.length; i++){ const p = cfg.memories[i]; c.memories.push({ src: await url(p.id, 'photo', i), caption: p.caption || '', date: p.date || '' }); }
+  c.music = cfg.musicId ? await url(cfg.musicId, 'music') : '';
+  c.voice = cfg.voiceId ? await url(cfg.voiceId, 'voice') : '';
+  delete c.musicId; delete c.voiceId;
+  return c;
+}
+function viewerHtml(config, inlineConfig){
+  const name = esc(cfg.name || 'you');
+  const meta = `<meta name="description" content="A little surprise, made with love."><meta property="og:title" content="A surprise for ${name} 💗"><meta property="og:description" content="Open it when you're ready…"><meta property="og:type" content="website">`;
+  let html = VIEWER_TEMPLATE.replace('<!--META-->', () => meta);
+  if(inlineConfig) html = html.replace('/*__CFG__*/null', () => JSON.stringify(config).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029'));
+  return html;
+}
+
+/* ============================= live preview ============================= */
+const SCENES = [['', '▶ From the start'], ['intro', '🎁 Welcome'], ['cake', '🎂 Cake & wish'], ['balloons', '🎈 Balloons'], ['story', '💞 Our story'], ['memories', '📸 Photos'], ['promises', '🎟️ Love coupons'], ['whenopen', '💌 Open when…'], ['letterS', '✉️ Letter'], ['stars', '✨ Wishes'], ['finale', '🎉 Finale']];
+SCENES.forEach(([v, l]) => $('#scene').append(h('option', { value: v, text: l })));
+let prevTimer = null, prevSeq = 0;
+function schedulePreview(){ clearTimeout(prevTimer); prevTimer = setTimeout(renderPreview, 450); }
+async function renderPreview(){
+  const seq = ++prevSeq;
+  const c = await exportConfig('preview'); c.__preview = true; if($('#scene').value) c.__previewScene = $('#scene').value;
+  if(seq !== prevSeq) return;
+  $('#pf').srcdoc = viewerHtml(c, true);
+}
+$('#scene').addEventListener('change', renderPreview);
+$('#reload').addEventListener('click', renderPreview);
+$('#fab').addEventListener('click', () => { $('#aside').classList.add('open'); $('#closePrev').style.display = ''; });
+$('#closePrev').addEventListener('click', () => { $('#aside').classList.remove('open'); });
+
+/* ============================= editor building blocks ============================= */
+function field(label, input, hint){ return h('div', { class: 'f' }, h('label', { text: label }), input, hint ? h('small', { text: hint }) : null); }
+function bind(el, obj, key){
+  el.value = obj[key] == null ? '' : obj[key];
+  el.addEventListener('input', () => { obj[key] = el.value; changed(); });
+  return el;
+}
+const text = (obj, key, ph, extra) => bind(h('input', Object.assign({ type: 'text', placeholder: ph || '' }, extra || {})), obj, key);
+const area = (obj, key, ph, rows) => bind(h('textarea', { placeholder: ph || '', rows: rows || 3 }), obj, key);
+function check(label, obj, key){
+  const c = h('input', { type: 'checkbox' }); c.checked = obj[key] !== false;
+  c.addEventListener('change', () => { obj[key] = c.checked; changed(); });
+  return h('label', {}, c, ' ' + label);
+}
+/* generic list: add / remove / reorder */
+function listEditor(arr, spec){
+  const host = h('div');
+  const render = () => {
+    host.replaceChildren();
+    arr.forEach((it, i) => {
+      const body = spec.fields.map(f => {
+        const input = f.area ? area(it, f.k, f.ph, f.rows) : text(it, f.k, f.ph, f.max ? { maxlength: f.max } : null);
+        return field(f.label, input);
+      });
+      const grid = spec.grid ? h('div', { class: 'gridE', style: 'grid-template-columns:' + (spec.grid === 3 ? '84px 1fr 1fr' : '84px 1fr') }, body.slice(0, spec.grid)) : null;
+      host.append(h('div', { class: 'item' },
+        h('div', { class: 'top' }, h('b', { text: (i + 1) + '. ' + (spec.title ? spec.title(it) : '') }),
+          h('button', { class: 'btn sec sm', title: 'Move up', disabled: i === 0, onclick: () => { [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; changed(); render(); } }, '↑'),
+          h('button', { class: 'btn sec sm', title: 'Move down', disabled: i === arr.length - 1, onclick: () => { [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]]; changed(); render(); } }, '↓'),
+          h('button', { class: 'btn danger sm', title: 'Delete', onclick: () => { if(confirm('Delete this one?')){ arr.splice(i, 1); changed(); render(); } } }, '✕')),
+        grid ? [grid, body.slice(spec.grid)] : body));
+    });
+    host.append(h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => { arr.push(spec.make()); changed(); render(); host.lastChild.previousSibling?.scrollIntoView?.({ block: 'center' }); } }, '＋ ' + spec.addLabel)));
+    if(!arr.length) host.prepend(h('div', { class: 'note', text: spec.empty || 'Nothing here yet. This part will be skipped in the surprise until you add something.' }));
+  };
+  render(); return host;
+}
+function head(title, lead){ return [h('h2', { text: title }), h('p', { class: 'lead', text: lead })]; }
+
+/* ============================= tabs ============================= */
+const TABS = [
+  { id: 'basics', icon: '💗', label: 'Basics', render(p){
+    p.append(...head('Basics', 'Names, dates and the little extras.'));
+    p.append(h('div', { class: 'card' }, h('div', { class: 'grid2' },
+      field('Her name', text(cfg, 'name', 'Simran')), field('Your name', text(cfg, 'sender', 'Yash'))),
+      field('Line on the first screen', text(cfg, 'introLine', 'Made with love, just for you')),
+      field('Line under "Happy Birthday"', text(cfg, 'splashLine', 'to someone worth celebrating')),
+      field('How you sign off', text(cfg, 'signature', 'With all my love,'), 'Your name is added after this, e.g. "With all my love, Yash 💗".')));
+    const since = h('input', { type: 'date' }); since.value = cfg.since || ''; since.addEventListener('input', () => { cfg.since = since.value; changed(); });
+    const unlock = h('input', { type: 'datetime-local' }); unlock.value = cfg.unlockAt || ''; unlock.addEventListener('input', () => { cfg.unlockAt = unlock.value; changed(); });
+    p.append(h('div', { class: 'card' },
+      field('Together since (optional)', since, 'Shows a live "1,000 days of us" counter in "Our story". Leave empty to hide.'),
+      field('Keep it locked until… (optional)', unlock, 'Before this time she sees a countdown instead. Great for midnight! Uses her phone\'s clock.')));
+    p.append(h('div', { class: 'card' }, h('b', { text: '🔐 Secret question (optional)' }),
+      h('p', { class: 'lead', text: 'Only someone who knows the answer can open it. This stops casual visitors but is not real security.' }),
+      field('Question', text(cfg.gate, 'question', 'What was our first movie?')), h('div', { class: 'grid2' }, field('Answer', text(cfg.gate, 'answer', '')), field('Hint (optional)', text(cfg.gate, 'hint', '')))));
+  } },
+  { id: 'look', icon: '🎨', label: 'Look & feel', render(p){
+    p.append(...head('Look & feel', 'Colors, writing style, and what to show.'));
+    const sw = h('div', { class: 'swatches' });
+    const presets = { rose: ['Rose night', 'linear-gradient(135deg,#3a1566,#ff7aa2)'], sunset: ['Sunset', 'linear-gradient(135deg,#6a1b4d,#ff8a65)'], lavender: ['Lavender', 'linear-gradient(135deg,#3b2a7a,#b794ff)'], ocean: ['Ocean', 'linear-gradient(135deg,#0f3b66,#5ad1e6)'] };
+    Object.entries(presets).forEach(([k, [l, bg]]) => { const b = h('button', { class: 'sw' + (cfg.theme.preset === k ? ' on' : ''), onclick: () => { cfg.theme.preset = k; sw.querySelectorAll('.sw').forEach(x => x.classList.remove('on')); b.classList.add('on'); changed(); } }, h('i', { style: 'background:' + bg }), l); sw.append(b); });
+    p.append(h('div', { class: 'card' }, h('b', { text: 'Color theme' }), h('div', { style: 'height:8px' }), sw));
+    const font = h('select', {}, h('option', { value: 'classic', text: 'Classic (elegant serif)' }), h('option', { value: 'romantic', text: 'Romantic (handwriting titles)' })); font.value = cfg.theme.font; font.addEventListener('change', () => { cfg.theme.font = font.value; changed(); });
+    p.append(h('div', { class: 'card' }, field('Title style', font)));
+    p.append(h('div', { class: 'card checks' }, h('b', { text: 'Which parts to show' }),
+      check('🎈 Balloons with reasons', cfg.sections, 'balloons'), check('💞 Our story', cfg.sections, 'story'), check('📸 Photos', cfg.sections, 'memories'),
+      check('🎟️ Love coupons', cfg.sections, 'promises'), check('💌 "Open when…" letters', cfg.sections, 'openWhen'), check('✨ Wishes under the stars', cfg.sections, 'stars')));
+    p.append(h('div', { class: 'card checks' }, h('b', { text: 'Effects' }), check('Floating hearts', cfg.effects, 'hearts'), check('Confetti & heart-shaped glow', cfg.effects, 'confetti'), check('Sparkles when she taps', cfg.effects, 'sparkles'), check('"Happy Birthday" tune when the candle goes out', cfg.effects, 'melody')));
+  } },
+  { id: 'reasons', icon: '🎈', label: 'Balloons', render(p){
+    p.append(...head('Balloons — reasons she is loved', 'Each balloon she pops reveals one reason. 5–10 works nicely.'));
+    p.append(listEditor(wrapStrings(cfg, 'reasons'), { fields: [{ k: 't', label: 'Reason', area: true, rows: 2, ph: 'You make ordinary days feel worth remembering.' }], make: () => ({ t: '' }), addLabel: 'Add a reason', title: it => it.t.slice(0, 40) }));
+  } },
+  { id: 'story', icon: '💞', label: 'Our story', render(p){
+    p.append(...head('Our story', 'Chapters of your relationship, shown as a timeline. Add dates if you like.'));
+    p.append(listEditor(cfg.timeline, { fields: [{ k: 'icon', label: 'Emoji', ph: '💞', max: 4 }, { k: 'title', label: 'Title', ph: 'The day we met' }, { k: 'date', label: 'Date (optional)', ph: '14 Feb 2024' }, { k: 'text', label: 'What happened', area: true, ph: 'Tell it your way…' }], grid: 3, make: () => ({ icon: '💗', title: '', date: '', text: '' }), addLabel: 'Add a chapter', title: it => it.title }));
+  } },
+  { id: 'photos', icon: '📸', label: 'Photos', render(p){
+    p.append(...head('Photos', 'Your real memories. Photos are shrunk automatically so the page loads fast on her phone.'));
+    const input = h('input', { type: 'file', accept: 'image/*', multiple: true, style: 'display:none' });
+    const drop = h('div', { class: 'drop' }, h('div', { style: 'font-size:2rem', text: '📸' }), h('div', { text: 'Drag photos here, or ' }), h('button', { class: 'btn', onclick: () => input.click() }, 'Choose photos'));
+    const grid = h('div', { class: 'photos' }); const msg = h('div');
+    const draw = () => {
+      grid.replaceChildren();
+      cfg.memories.forEach((m, i) => {
+        const med = media.get(m.id);
+        grid.append(h('div', { class: 'ph' }, h('img', { src: med ? med.url : '', alt: '' }),
+          field('Caption', text(m, 'caption', 'Always laughing')), field('Date (optional)', text(m, 'date', 'Goa, 2025')),
+          h('div', { class: 'row' }, h('span', { class: 'pill', text: '#' + (i + 1) }), h('small', { text: med ? fmtSize(med.blob.size) : '' }),
+            h('span', { style: 'flex:1' }),
+            h('button', { class: 'btn sec sm', disabled: i === 0, onclick: () => { [cfg.memories[i - 1], cfg.memories[i]] = [cfg.memories[i], cfg.memories[i - 1]]; changed(); draw(); } }, '←'),
+            h('button', { class: 'btn sec sm', disabled: i === cfg.memories.length - 1, onclick: () => { [cfg.memories[i + 1], cfg.memories[i]] = [cfg.memories[i], cfg.memories[i + 1]]; changed(); draw(); } }, '→'),
+            h('button', { class: 'btn danger sm', onclick: async () => { if(!confirm('Remove this photo?')) return; await dropMedia(m.id); cfg.memories.splice(i, 1); changed(); draw(); } }, '✕'))));
+      });
+      if(!cfg.memories.length) grid.append(h('div', { class: 'note', text: 'No photos yet — until you add some, she will see pretty heart cards instead.' }));
+    };
+    const addFiles = async files => {
+      msg.replaceChildren(); let bad = 0;
+      for(const f of [...files]){
+        if(!/^image\//.test(f.type) && !/\.(jpe?g|png|webp|gif|heic)$/i.test(f.name)){ bad++; continue; }
+        try{ const blob = await compressImage(f); await addPhotoBlob(blob, f.name); draw(); }
+        catch(e){ bad++; }
+      }
+      if(bad) msg.append(h('div', { class: 'note bad', text: bad + ' file(s) could not be used. If it is an iPhone HEIC photo, please share it as JPG/“Most Compatible” and try again.' }));
+    };
+    input.addEventListener('change', () => { addFiles(input.files); input.value = ''; });
+    ['dragover', 'dragenter'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+    ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+    drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+    p.append(input, drop, msg, grid); draw();
+  } },
+  { id: 'coupons', icon: '🎟️', label: 'Love coupons', render(p){
+    p.append(...head('Love coupons', 'Promises she can "redeem" with a tap. Make them yours — silly, sweet, or both.'));
+    p.append(listEditor(cfg.promises, { fields: [{ k: 'icon', label: 'Emoji', ph: '🍰', max: 4 }, { k: 'title', label: 'Promise', ph: 'One long walk' }, { k: 'text', label: 'Small print', ph: 'No phones, just us' }], grid: 3, make: () => ({ icon: '🎟️', title: '', text: '' }), addLabel: 'Add a coupon', title: it => it.title }));
+  } },
+  { id: 'openwhen', icon: '💌', label: 'Open when…', render(p){
+    p.append(...head('"Open when…" letters', 'Little letters for the days she needs them. She taps a letter to read it.'));
+    p.append(listEditor(cfg.openWhen, { fields: [{ k: 'icon', label: 'Emoji', ph: '🥺', max: 4 }, { k: 'title', label: 'Title', ph: 'Open when you miss me' }, { k: 'text', label: 'Your message', area: true, rows: 5, ph: 'Write from the heart…' }], grid: 2, make: () => ({ icon: '💌', title: 'Open when ', text: '' }), addLabel: 'Add a letter', title: it => it.title }));
+  } },
+  { id: 'stars', icon: '✨', label: 'Star wishes', render(p){
+    p.append(...head('Wishes under the stars', 'Each star she taps shows one wish for her year ahead (up to 12).'));
+    p.append(h('div', { class: 'card' }, field('Title', text(cfg, 'starsTitle', 'Wishes for your year ✨'))));
+    p.append(listEditor(wrapStrings(cfg, 'wishes'), { fields: [{ k: 't', label: 'Wish', area: true, rows: 2, ph: 'May your mornings be slow and your coffee warm.' }], make: () => ({ t: '' }), addLabel: 'Add a wish', title: it => it.t.slice(0, 40) }));
+  } },
+  { id: 'letter', icon: '✉️', label: 'Letter', render(p){
+    p.append(...head('Your letter', 'This is typed out slowly, word by word. Each box is one paragraph.'));
+    p.append(listEditor(wrapStrings(cfg, 'letter'), { fields: [{ k: 't', label: 'Paragraph', area: true, rows: 4, ph: 'Dear love…' }], make: () => ({ t: '' }), addLabel: 'Add a paragraph', title: it => it.t.slice(0, 40) }));
+  } },
+  { id: 'audio', icon: '🎵', label: 'Music & voice', render(p){
+    p.append(...head('Music & voice', 'Add a song she loves, and a voice message from you.'));
+    p.append(audioCard('music', 'musicId', '🎵 Background music', 'Plays softly after she taps "Unwrap it". MP3 or M4A works everywhere. Tip: keep it under ~8 MB (a 3–4 minute song at 128 kbps).', false));
+    p.append(audioCard('voice', 'voiceId', '🎙️ Voice message from you', 'A "message from you" button appears on the last screen. Record it right here, or upload a file.', true));
+  } },
+  { id: 'publish', icon: '🚀', label: 'Publish & share', render: renderPublish }
+];
+function wrapStrings(obj, key){
+  /* edit a plain list of strings through {t} wrappers; changed() copies them back into cfg */
+  const w = obj[key].map(t => ({ t }));
+  SYNC.push(() => { obj[key] = w.map(x => x.t); });
+  return w;
+}
+function audioCard(role, idKey, title, hint, canRecord){
+  const card = h('div', { class: 'card' }); const body = h('div');
+  const draw = () => {
+    body.replaceChildren(); const id = cfg[idKey], m = id && media.get(id);
+    if(m){
+      body.append(h('div', { class: 'row' }, h('b', { text: m.name }), h('small', { text: fmtSize(m.blob.size) }), h('span', { style: 'flex:1' }), h('button', { class: 'btn danger sm', onclick: async () => { await dropMedia(id); cfg[idKey] = null; changed(); draw(); } }, 'Remove')), h('audio', { controls: true, src: m.url, style: 'width:100%;margin-top:8px' }));
+      if(m.blob.size > 12 * 1048576) body.append(h('div', { class: 'note', text: 'This file is large (' + fmtSize(m.blob.size) + '). It may load slowly on mobile data — consider a smaller version.' }));
+    } else {
+      const input = h('input', { type: 'file', accept: 'audio/*', style: 'display:none' });
+      input.addEventListener('change', async () => { const f = input.files[0]; if(!f) return; await setAudio(role, idKey, f, f.name); draw(); });
+      body.append(input, h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => input.click() }, 'Choose an audio file'), canRecord ? recorderButton(async blob => { await setAudio(role, idKey, blob, 'voice-message.' + (/mp4/.test(blob.type) ? 'm4a' : /ogg/.test(blob.type) ? 'ogg' : 'webm')); draw(); }) : null));
+    }
+  };
+  card.append(h('b', { text: title }), h('p', { class: 'lead', text: hint }), body); draw(); return card;
+}
+async function setAudio(role, idKey, blob, name){
+  if(cfg[idKey]) await dropMedia(cfg[idKey]);
+  cfg[idKey] = await addMedia(blob, name, blob.type || 'audio/mpeg'); changed();
+}
+function recorderButton(onDone){
+  let rec = null, stream = null, chunks = [], timer = null, t0 = 0;
+  const btn = h('button', { class: 'btn sec' }, '🔴 Record now'); const lab = h('small');
+  btn.addEventListener('click', async () => {
+    if(rec){ rec.stop(); return; }
+    try{ stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }catch(e){ alert('I could not use the microphone. Please allow microphone access, or upload a file instead.'); return; }
+    chunks = []; rec = new MediaRecorder(stream);
+    rec.ondataavailable = e => { if(e.data.size) chunks.push(e.data); };
+    rec.onstop = () => { clearInterval(timer); stream.getTracks().forEach(t => t.stop()); const blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' }); rec = null; btn.textContent = '🔴 Record now'; lab.textContent = ''; onDone(blob); };
+    rec.start(); t0 = Date.now(); btn.textContent = '⏹ Stop & save'; timer = setInterval(() => { lab.textContent = ' ' + Math.round((Date.now() - t0) / 1000) + 's'; }, 500);
+  });
+  return h('span', { class: 'row' }, btn, lab);
+}
+
+/* ============================= photos ============================= */
+async function compressImage(file){
+  let bmp;
+  try{ bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+  catch(e){ bmp = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = URL.createObjectURL(file); }); }
+  const w = bmp.width || bmp.naturalWidth, hh = bmp.height || bmp.naturalHeight, s = Math.min(1, 1400 / Math.max(w, hh));
+  const c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(hh * s);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .82)); if(!blob) throw new Error('compress failed'); return blob;
+}
+async function addPhotoBlob(blob, name){
+  const id = await addMedia(blob, (name || 'photo').replace(/\.[^.]+$/, '') + '.jpg', 'image/jpeg');
+  cfg.memories.push({ id, caption: '', date: '' }); changed(); return id;
+}
+
+/* ============================= publish ============================= */
+function renderPublish(p){
+  p.append(...head('Publish & share', 'Three ways to get your surprise to her. Check the preview first!'));
+  const checks = [];
+  if(!cfg.name.trim()) checks.push(['bad', 'Add her name in Basics.']);
+  if(!cfg.memories.length) checks.push(['warn', 'No photos yet — she will see heart cards instead of your memories.']);
+  if(!cfg.musicId) checks.push(['warn', 'No background music (optional).']);
+  if(!cfg.voiceId) checks.push(['warn', 'No voice message (optional, but it melts hearts 🥹).']);
+  if(cfg.unlockAt) checks.push(['ok', 'It will stay locked until ' + cfg.unlockAt.replace('T', ' ') + '.']);
+  p.append(h('div', { class: 'card' }, h('b', { text: 'Before you share' }), checks.length ? checks.map(([k, t]) => h('div', { class: 'note ' + (k === 'warn' ? '' : k), style: 'margin:6px 0 0', text: (k === 'ok' ? '✅ ' : k === 'bad' ? '⛔ ' : '💡 ') + t })) : h('div', { class: 'note ok', style: 'margin:6px 0 0', text: '✅ Everything looks ready.' })));
+
+  /* A. GitHub */
+  const log = h('pre', { class: 'log', style: 'display:none' }); const out = h('div');
+  const f = (lab, k, ph, type) => field(lab, bind(h('input', { type: type || 'text', placeholder: ph || '', autocomplete: 'off' }), gh, k));
+  const remember = h('input', { type: 'checkbox' }); remember.checked = !!gh.remember;
+  const tokenIn = h('input', { type: 'password', placeholder: 'github_pat_…', autocomplete: 'off' }); tokenIn.value = gh.token || ''; tokenIn.addEventListener('input', () => { gh.token = tokenIn.value.trim(); });
+  const pubBtn = h('button', { class: 'btn' }, '🚀 Publish now');
+  const say = m => { log.style.display = ''; log.textContent += m + '\n'; log.scrollTop = log.scrollHeight; };
+  pubBtn.addEventListener('click', async () => {
+    gh.remember = remember.checked; try{ gh.remember ? localStorage.setItem('sbadmin_token', gh.token || '') : localStorage.removeItem('sbadmin_token'); }catch(e){}
+    pubBtn.disabled = true; log.textContent = ''; out.replaceChildren();
+    try{
+      const url = await publishToGitHub(say);
+      const link = gh.siteUrl || url;
+      out.append(shareBox(link));
+    }catch(e){ say('✗ ' + e.message); out.append(h('div', { class: 'note bad', text: 'Publishing failed: ' + e.message })); }
+    pubBtn.disabled = false;
+  });
+  p.append(h('div', { class: 'card' }, h('b', { text: '🚀 Option 1 — Publish to my website (GitHub) — recommended' }),
+    h('p', { class: 'lead', text: 'One click puts the page, photos and music online. You get a normal link to send her. Publish again any time after you change something.' }),
+    h('div', { class: 'grid2' }, f('GitHub username', 'owner'), f('Repository', 'repo')), h('div', { class: 'grid2' }, f('Branch', 'branch', 'main'), f('Folder', 'folder', 'simran-bday')),
+    field('Her link (the address you will share)', bind(h('input', { type: 'text', placeholder: 'https://username.github.io/repo/' }), gh, 'siteUrl'), 'Leave empty to guess it automatically. Edit if your website address is different.'),
+    field('GitHub access token', tokenIn, 'Create one at github.com → Settings → Developer settings → Fine-grained tokens. Choose only this repository, permission “Contents: Read and write”. It stays in this browser and is sent only to GitHub.'),
+    h('label', { style: 'display:flex;gap:8px;align-items:center;margin-bottom:10px' }, remember, 'Remember the token on this device'),
+    h('div', { class: 'row' }, pubBtn), log, out));
+
+  /* B. single file */
+  const dlOut = h('div');
+  p.append(h('div', { class: 'card' }, h('b', { text: '📄 Option 2 — Download one file' }),
+    h('p', { class: 'lead', text: 'Everything (photos and music too) packed into a single page file. You can send it directly, or upload it to any free website host.' }),
+    h('div', { class: 'row' }, h('button', { class: 'btn sec', onclick: async e => {
+      e.target.disabled = true; dlOut.replaceChildren();
+      try{ const blob = await buildSingleFile(); download(blob, 'birthday-surprise-' + (cfg.name || 'you').replace(/\W+/g, '-') + '.html'); dlOut.append(h('div', { class: 'note ok', text: 'Downloaded (' + fmtSize(blob.size) + '). ' + (blob.size > 25 * 1048576 ? 'It is quite big — a hosted link (Option 1) will load faster for her.' : '') })); }
+      catch(err){ dlOut.append(h('div', { class: 'note bad', text: 'Could not build the file: ' + err.message })); }
+      e.target.disabled = false; } }, '⬇ Download single file')), dlOut));
+
+  /* C. backup / edit later */
+  const fileIn = h('input', { type: 'file', accept: '.json', style: 'display:none' }); const bOut = h('div');
+  fileIn.addEventListener('change', async () => { try{ await restoreBackup(await fileIn.files[0].text()); bOut.replaceChildren(h('div', { class: 'note ok', text: 'Restored ✓' })); setTab('basics'); }catch(e){ bOut.replaceChildren(h('div', { class: 'note bad', text: 'Could not restore: ' + e.message })); } });
+  const siteIn = h('input', { type: 'text', placeholder: 'https://username.github.io/repo/' }); siteIn.value = gh.siteUrl || '';
+  p.append(h('div', { class: 'card' }, h('b', { text: '💾 Backup, move & edit later' }),
+    h('p', { class: 'lead', text: 'Your work is saved in this browser. Make a backup file to move to another phone/computer, or load the version that is already online.' }),
+    h('div', { class: 'row' }, h('button', { class: 'btn sec', onclick: async () => download(await makeBackup(), 'birthday-surprise-backup.json') }, '⬇ Download backup'), h('button', { class: 'btn sec', onclick: () => fileIn.click() }, '⬆ Restore backup'), fileIn),
+    h('div', { style: 'height:10px' }), field('Load what is already online', siteIn, 'Paste her link; I will bring back the text, photos and music so you can keep editing.'),
+    h('button', { class: 'btn sec', onclick: async e => { e.target.disabled = true; bOut.replaceChildren(h('div', { class: 'note', text: 'Loading…' })); try{ await importFromSite(siteIn.value.trim()); bOut.replaceChildren(h('div', { class: 'note ok', text: 'Loaded ✓' })); setTab('basics'); }catch(err){ bOut.replaceChildren(h('div', { class: 'note bad', text: 'Could not load: ' + err.message })); } e.target.disabled = false; } }, 'Load from link'), bOut));
+
+  p.append(h('div', { class: 'card' }, h('b', { text: '⚠️ Privacy' }),
+    h('p', { class: 'lead', style: 'margin-bottom:0', text: 'Pages on free GitHub are public: anyone who has the link (or finds the repository) can see your photos and words. For something this personal, use a new repository just for this, and do not post the link publicly. The secret question in Basics adds a light lock.' })));
+  p.append(h('div', { class: 'card' }, h('button', { class: 'btn danger', onclick: async () => { if(!confirm('Start over with the sample text? Your photos and audio will be removed from this browser.')) return; for(const id of [...media.keys()]) await dropMedia(id); cfg = clone(SAMPLE); changed(); setTab('basics'); } }, 'Reset everything to the sample')));
+}
+function shareBox(link){
+  const msg = 'I made something for you 💗 Open it when you have a quiet minute: ' + link;
+  return h('div', { class: 'note ok' }, h('b', { text: '🎉 Published! Her link:' }), h('div', { class: 'link', style: 'margin:8px 0' }, h('input', { type: 'text', value: link, readonly: true }), h('button', { class: 'btn sm', onclick: e => { navigator.clipboard?.writeText(link); e.target.textContent = 'Copied ✓'; } }, 'Copy')),
+    h('div', { class: 'row' }, h('a', { class: 'btn sm', href: 'https://wa.me/?text=' + encodeURIComponent(msg), target: '_blank', rel: 'noopener', style: 'text-decoration:none' }, 'Share on WhatsApp'), navigator.share ? h('button', { class: 'btn sec sm', onclick: () => navigator.share({ title: 'A surprise 💗', text: 'I made something for you 💗', url: link }).catch(() => {}) }, 'Share…') : null),
+    h('small', { style: 'display:block;margin-top:8px', text: 'The site can take 1–2 minutes to update the first time. If you see "404", wait a moment and refresh. (GitHub → repository → Settings → Pages must be switched on.)' }));
+}
+function download(blob, name){ const a = h('a', { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); }
+async function buildSingleFile(){ const c = await exportConfig('inline'); return new Blob([viewerHtml(c, true)], { type: 'text/html' }); }
+
+async function publishToGitHub(say){
+  const o = (gh.owner || '').trim(), r = (gh.repo || '').trim(), branch = (gh.branch || 'main').trim(), folder = (gh.folder || '').trim().replace(/^\/+|\/+$/g, ''), token = (gh.token || '').trim();
+  if(!o || !r) throw new Error('Please fill in the GitHub username and repository.');
+  if(!token) throw new Error('Please paste your GitHub access token.');
+  if(!cfg.name.trim()) throw new Error('Please add her name in Basics first.');
+  const prefix = folder ? folder + '/' : '';
+  const api = async (path, opt = {}) => {
+    const res = await fetch('https://api.github.com' + path, Object.assign({}, opt, { headers: Object.assign({ Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + token, 'X-GitHub-Api-Version': '2022-11-28' }, opt.body ? { 'Content-Type': 'application/json' } : {}) }));
+    if(!res.ok){ let m = ''; try{ m = (await res.json()).message; }catch(e){} throw new Error(res.status === 401 ? 'GitHub did not accept the token (401). Please check it.' : res.status === 403 || res.status === 404 ? 'GitHub says no access (' + res.status + '). Check the repository name and that the token has “Contents: Read and write” for it.' : 'GitHub error ' + res.status + (m ? ': ' + m : '')); }
+    return res.status === 204 ? null : res.json();
+  };
+  say('Connecting to ' + o + '/' + r + ' …');
+  const ref = await api(`/repos/${o}/${r}/git/ref/heads/${branch}`); const head = ref.object.sha;
+  const commit = await api(`/repos/${o}/${r}/git/commits/${head}`);
+  const files = []; const config = await exportConfig('repo');
+  files.push({ path: 'index.html', content: textB64(viewerHtml(config, false)) });
+  files.push({ path: 'surprise.json', content: textB64(JSON.stringify(config, null, 2)) });
+  cfg.memories.forEach((m, i) => { const me = media.get(m.id); if(me) files.push({ path: mediaPath(m.id, 'photo', i), blob: me.blob }); });
+  if(cfg.musicId && media.get(cfg.musicId)) files.push({ path: mediaPath(cfg.musicId, 'music'), blob: media.get(cfg.musicId).blob });
+  if(cfg.voiceId && media.get(cfg.voiceId)) files.push({ path: mediaPath(cfg.voiceId, 'voice'), blob: media.get(cfg.voiceId).blob });
+  const entries = [];
+  for(const f of files){
+    say('Uploading ' + f.path + ' …');
+    const content = f.blob ? await toBase64(f.blob) : f.content;
+    const b = await api(`/repos/${o}/${r}/git/blobs`, { method: 'POST', body: JSON.stringify({ content, encoding: 'base64' }) });
+    entries.push({ path: prefix + f.path, mode: '100644', type: 'blob', sha: b.sha });
+  }
+  try{ /* remove media that is no longer used */
+    const tree = await api(`/repos/${o}/${r}/git/trees/${commit.tree.sha}?recursive=1`);
+    if(!tree.truncated){ const keep = new Set(entries.map(e => e.path)); tree.tree.filter(t => t.type === 'blob' && t.path.startsWith(prefix + 'media/') && !keep.has(t.path)).forEach(t => { say('Removing old ' + t.path); entries.push({ path: t.path, mode: '100644', type: 'blob', sha: null }); }); }
+  }catch(e){ /* cleanup is optional */ }
+  say('Saving…');
+  const nt = await api(`/repos/${o}/${r}/git/trees`, { method: 'POST', body: JSON.stringify({ base_tree: commit.tree.sha, tree: entries }) });
+  const nc = await api(`/repos/${o}/${r}/git/commits`, { method: 'POST', body: JSON.stringify({ message: 'Update birthday surprise 💗', tree: nt.sha, parents: [head] }) });
+  await api(`/repos/${o}/${r}/git/refs/heads/${branch}`, { method: 'PATCH', body: JSON.stringify({ sha: nc.sha }) });
+  say('✓ Published. GitHub is now putting it online…');
+  changed();
+  return `https://${o}.github.io/${r}/`;
+}
+
+/* backup / restore / import */
+async function makeBackup(){
+  const m = {}; for(const [id, v] of media) m[id] = { name: v.name, type: v.type, data: await toDataURL(v.blob) };
+  return new Blob([JSON.stringify({ v: 1, cfg, media: m, gh: { owner: gh.owner, repo: gh.repo, branch: gh.branch, folder: gh.folder, siteUrl: gh.siteUrl } })], { type: 'application/json' });
+}
+async function dataURLToBlob(u){ const [head, b64] = u.split(','); const type = /data:([^;]+)/.exec(head)[1]; const bin = atob(b64); const arr = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i); return new Blob([arr], { type }); }
+async function resetMedia(){ for(const id of [...media.keys()]) await dropMedia(id); }
+async function restoreBackup(textJson){
+  const d = JSON.parse(textJson); if(!d || !d.cfg) throw new Error('This is not a backup file.');
+  await resetMedia();
+  for(const [id, v] of Object.entries(d.media || {})){ const blob = await dataURLToBlob(v.data); media.set(id, { blob, name: v.name, type: v.type, url: URL.createObjectURL(blob) }); await kvSet('m:' + id, { blob, name: v.name, type: v.type }); }
+  cfg = Object.assign(clone(SAMPLE), d.cfg); ['gate', 'theme', 'effects', 'sections'].forEach(k => cfg[k] = Object.assign({}, SAMPLE[k], d.cfg[k] || {}));
+  if(d.gh) Object.assign(gh, d.gh); changed();
+}
+async function importFromSite(base){
+  if(!/^https?:\/\//.test(base)) throw new Error('Please paste the full link, starting with https://');
+  base = base.replace(/[^/]*$/, m => m.includes('.') ? '' : m).replace(/\/?$/, '/');
+  const res = await fetch(base + 'surprise.json?v=' + Date.now()); if(!res.ok) throw new Error('I could not find surprise.json at that link (' + res.status + ').');
+  const d = await res.json(); await resetMedia();
+  const grab = async src => { const r = await fetch(new URL(src, base).href); if(!r.ok) throw new Error('Missing file ' + src); const blob = await r.blob(); return addMedia(blob, src.split('/').pop(), blob.type); };
+  const next = Object.assign(clone(SAMPLE), d); ['gate', 'theme', 'effects', 'sections'].forEach(k => next[k] = Object.assign({}, SAMPLE[k], d[k] || {}));
+  next.memories = []; for(const m of d.memories || []){ try{ next.memories.push({ id: await grab(m.src), caption: m.caption || '', date: m.date || '' }); }catch(e){} }
+  next.musicId = d.music ? await grab(d.music).catch(() => null) : null; next.voiceId = d.voice ? await grab(d.voice).catch(() => null) : null;
+  delete next.music; delete next.voice; cfg = next; gh.siteUrl = base; changed();
+}
+
+/* ============================= shell ============================= */
+let currentTab = 'basics';
+function setTab(id){
+  currentTab = id; SYNC = []; const p = $('#panel'); p.replaceChildren(); p.scrollTop = 0;
+  [...$('#nav').children].forEach(b => b.classList.toggle('on', b.dataset.id === id));
+  TABS.find(t => t.id === id).render(p);
+}
+TABS.forEach(t => $('#nav').append(h('button', { 'data-id': t.id, onclick: () => { setTab(t.id); const map = { story: 'story', photos: 'memories', coupons: 'promises', openwhen: 'whenopen', stars: 'stars', letter: 'letterS', reasons: 'balloons' }; if(map[t.id]){ $('#scene').value = map[t.id]; renderPreview(); } } }, h('span', { text: t.icon }), t.label)));
+$('#hPublish').addEventListener('click', () => setTab('publish'));
+window.addEventListener('beforeunload', e => { if($('#saved').textContent.startsWith('Saving')){ e.preventDefault(); e.returnValue = ''; } });
+
+window.__admin = { get cfg(){ return cfg; }, media, setTab, addPhotoBlob, exportConfig, viewerHtml, buildSingleFile, publishToGitHub, makeBackup, restoreBackup, importFromSite, gh, renderPreview, changed, kvGet };
+loadProject().then(() => { setTab('basics'); renderPreview(); });
+</script>
+</body>
+</html>

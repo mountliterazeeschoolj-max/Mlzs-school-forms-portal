@@ -1,0 +1,147 @@
+{
+  "name": "Simran",
+  "sender": "Yash",
+  "since": "",
+  "unlockAt": "",
+  "gate": {
+    "question": "",
+    "answer": "",
+    "hint": ""
+  },
+  "introLine": "Made with love, just for you",
+  "splashLine": "to someone worth celebrating",
+  "signature": "With all my love,",
+  "theme": {
+    "preset": "rose",
+    "font": "classic"
+  },
+  "effects": {
+    "hearts": true,
+    "confetti": true,
+    "sparkles": true,
+    "melody": true
+  },
+  "sections": {
+    "balloons": true,
+    "story": true,
+    "memories": true,
+    "promises": true,
+    "openWhen": true,
+    "stars": true
+  },
+  "starsTitle": "Wishes for your year ✨",
+  "reasons": [
+    "You remember the little things I forget.",
+    "You believed in me when I didn't.",
+    "You make ordinary days feel worth remembering.",
+    "Your smile is my favorite sight in the world.",
+    "You laugh at my terrible jokes anyway.",
+    "You're gentle with people who don't always deserve it.",
+    "Home feels like wherever you are.",
+    "You make me want to be better — and love me when I'm not."
+  ],
+  "timeline": [
+    {
+      "icon": "🌱",
+      "title": "Where it began",
+      "date": "",
+      "text": "Some moments don't announce themselves. I just remember thinking: I want to know this person."
+    },
+    {
+      "icon": "💬",
+      "title": "When talking became my favorite part of the day",
+      "date": "",
+      "text": "Every message, every call — I started living for them."
+    },
+    {
+      "icon": "💞",
+      "title": "When I knew",
+      "date": "",
+      "text": "Somewhere between the small talk and the big laughs, you became home."
+    },
+    {
+      "icon": "🌅",
+      "title": "Every day since",
+      "date": "",
+      "text": "Not perfect — better. Real, and ours."
+    },
+    {
+      "icon": "✨",
+      "title": "Today",
+      "date": "",
+      "text": "Another year of you, and I'm still the luckiest person I know."
+    }
+  ],
+  "memories": [],
+  "promises": [
+    {
+      "icon": "🚶‍♀️",
+      "title": "One long walk",
+      "text": "No phones, just us"
+    },
+    {
+      "icon": "🍰",
+      "title": "Your favorite dessert",
+      "text": "Whenever you crave it"
+    },
+    {
+      "icon": "🎬",
+      "title": "Movie night",
+      "text": "You pick. I won't complain."
+    },
+    {
+      "icon": "🫂",
+      "title": "A big hug",
+      "text": "On demand, no questions"
+    },
+    {
+      "icon": "🗓️",
+      "title": "A day I plan",
+      "text": "You just show up"
+    },
+    {
+      "icon": "👂",
+      "title": "Full attention",
+      "text": "I'll listen. Properly."
+    }
+  ],
+  "openWhen": [
+    {
+      "icon": "🥺",
+      "title": "Open when you miss me",
+      "text": "Close your eyes. I'm closer than the distance says. Think of the last time we laughed until it hurt — I'm laughing right there with you. Call me. I'll answer."
+    },
+    {
+      "icon": "🌧️",
+      "title": "Open when you feel low",
+      "text": "You don't have to be strong today. You carry so much so gracefully, and I see it. Rest. I'm proud of you, and I'm staying."
+    },
+    {
+      "icon": "😄",
+      "title": "Open when you need a smile",
+      "text": "Why did the birthday girl bring a ladder? Because she's reaching new heights this year. (Told you my jokes were terrible. You're smiling anyway.)"
+    },
+    {
+      "icon": "🌙",
+      "title": "Open when you can't sleep",
+      "text": "Breathe in for four, out for six. Think of one good thing from today. Now think of me, thinking of you. Goodnight, my love."
+    }
+  ],
+  "wishes": [
+    "May your mornings be slow and your coffee warm.",
+    "May the people who love you show it loudly.",
+    "May every dream you've been quietly carrying get its turn.",
+    "May you laugh until your cheeks hurt, often.",
+    "May you always feel as precious as you are.",
+    "May you rest without guilt and rise without fear.",
+    "And may you always, always have me by your side."
+  ],
+  "letter": [
+    "Every year I try to find the perfect words and every year I fall short — so here is the honest version: you make my most ordinary days feel worth remembering.",
+    "Thank you for the patience you never announce, the care you never keep score of, and the way you make home feel like a person instead of a place.",
+    "Whatever this year brings, I want to be the one holding your hand through it — celebrating your wins loudly, and sitting beside you quietly when things feel heavy.",
+    "Happy birthday, my favorite person! May this year bring you everything your heart quietly wishes for."
+  ],
+  "music": "",
+  "voice": ""
+}
