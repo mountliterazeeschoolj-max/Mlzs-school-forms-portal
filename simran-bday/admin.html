@@ -15,8 +15,8 @@ input,textarea,select{font:inherit;color:inherit;width:100%;padding:9px 11px;bor
 input[type=checkbox],input[type=radio]{width:auto}
 textarea{resize:vertical;min-height:84px}
 input:focus,textarea:focus,select:focus{outline:2px solid var(--pink2);border-color:transparent}
-header{display:flex;align-items:center;gap:12px;padding:12px 18px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
-header h1{font-size:1.05rem;flex:1}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:12px 18px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+header h1{font-size:1.05rem;flex:1;min-width:150px}
 #saved{font-size:.78rem;color:var(--ok)}
 .btn{padding:9px 16px;border-radius:10px;border:0;background:linear-gradient(135deg,#ff7b54,var(--pink));color:#fff;font-weight:600}
 .btn.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
@@ -64,6 +64,11 @@ pre.log{background:#1c1224;color:#e9d9ee;border-radius:12px;padding:12px;font-si
 .pill{display:inline-block;padding:2px 9px;border-radius:99px;background:#fdeef3;color:var(--pink);font-size:.76rem;font-weight:700}
 details{margin:8px 0}summary{cursor:pointer;font-weight:600}
 #fab{display:none}
+.pill.ok{background:#e4f5ea;color:#1c7a44}.pill.warn{background:#fff1d6;color:#a8721c}
+#dlg{position:fixed;inset:0;background:#1c122499;z-index:80;display:flex;align-items:center;justify-content:center;padding:16px}
+#dlg[hidden],#toast[hidden]{display:none}
+#dlg .box{background:#fff;border-radius:16px;max-width:540px;width:100%;max-height:90vh;overflow:auto;padding:18px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1c1224;color:#fff;padding:10px 18px;border-radius:99px;z-index:90;font-size:.9rem}
 @media (max-width:1050px){
   .layout{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:calc(100% - 55px)}
   nav{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:6px}
@@ -76,7 +81,8 @@ details{margin:8px 0}summary{cursor:pointer;font-weight:600}
 </style>
 </head>
 <body>
-<header><h1>💗 Birthday Surprise — Admin</h1><span id="saved"></span><button class="btn sec sm" id="hPublish">Publish & share</button></header>
+<header><h1>💗 Birthday Surprise — Admin</h1><span id="pubstate" class="pill warn"></span><span id="saved"></span><button class="btn sec sm" id="hSave">💾 Save</button><button class="btn sm" id="hPublish">🚀 Publish</button><button class="btn sec sm" id="hShare">🔗 Share link</button></header>
+<div id="dlg" hidden></div><div id="toast" hidden></div>
 <div class="layout">
   <nav id="nav" aria-label="Sections"></nav>
   <main id="panel"></main>
@@ -166,12 +172,25 @@ let SYNC = [];
 function changed(){
   SYNC.forEach(f => f());
   $('#saved').textContent = 'Saving…'; $('#saved').style.color = '#b66d00';
-  clearTimeout(saveTimer); saveTimer = setTimeout(async () => {
-    await kvSet('cfg', clone(cfg)); await kvSet('gh', { owner: gh.owner, repo: gh.repo, branch: gh.branch, folder: gh.folder, siteUrl: gh.siteUrl });
-    $('#saved').textContent = 'Saved on this device ✓'; $('#saved').style.color = '';
-  }, 500);
-  schedulePreview();
+  clearTimeout(saveTimer); saveTimer = setTimeout(async () => { await persist(); $('#saved').textContent = 'Saved on this device ✓'; $('#saved').style.color = ''; }, 500);
+  schedulePreview(); updatePubState();
 }
+async function persist(){ await kvSet('cfg', clone(cfg)); await kvSet('gh', { owner: gh.owner, repo: gh.repo, branch: gh.branch, folder: gh.folder, siteUrl: gh.siteUrl }); }
+async function saveNow(){
+  SYNC.forEach(f => f()); clearTimeout(saveTimer); await persist();
+  $('#saved').textContent = 'Saved on this device ✓'; $('#saved').style.color = ''; toast('Saved ✓ — it is stored on this device');
+}
+function toast(m){ const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 2200); }
+/* is her page up to date with what is in the editor? */
+let pubSig = null;
+const sigNow = () => JSON.stringify(cfg);
+function updatePubState(){
+  const el = $('#pubstate'); if(!el) return;
+  if(pubSig === null){ el.textContent = '○ Not published yet'; el.className = 'pill warn'; }
+  else if(pubSig === sigNow()){ el.textContent = '✓ Published — she sees this version'; el.className = 'pill ok'; }
+  else { el.textContent = '● Unpublished changes'; el.className = 'pill warn'; }
+}
+async function markPublished(){ pubSig = sigNow(); await kvSet('pubsig', pubSig); updatePubState(); }
 async function addMedia(blob, name, type){
   const id = uid(); const m = { blob, name, type: type || blob.type, url: URL.createObjectURL(blob) };
   media.set(id, m); await kvSet('m:' + id, { blob, name, type: m.type }); return id;
@@ -189,6 +208,7 @@ async function loadProject(){
     if(cfg.voiceId && !media.has(cfg.voiceId)) cfg.voiceId = null;
   }
   const g = await kvGet('gh'); if(g) gh = Object.assign({}, GH_DEFAULT, g);
+  const ps = await kvGet('pubsig'); pubSig = typeof ps === 'string' ? ps : null;
   try{ const t = localStorage.getItem('sbadmin_token'); if(t){ gh.token = t; gh.remember = true; } }catch(e){}
 }
 
@@ -451,16 +471,15 @@ function renderPublish(p){
     gh.remember = remember.checked; try{ gh.remember ? localStorage.setItem('sbadmin_token', gh.token || '') : localStorage.removeItem('sbadmin_token'); }catch(e){}
     pubBtn.disabled = true; log.textContent = ''; out.replaceChildren();
     try{
-      const url = await publishToGitHub(say);
-      const link = gh.siteUrl || url;
-      out.append(shareBox(link));
+      await publishToGitHub(say); await markPublished();
+      out.append(shareBox(herLink(), true));
     }catch(e){ say('✗ ' + e.message); out.append(h('div', { class: 'note bad', text: 'Publishing failed: ' + e.message })); }
     pubBtn.disabled = false;
   });
   p.append(h('div', { class: 'card' }, h('b', { text: '🚀 Option 1 — Publish to my website (GitHub) — recommended' }),
     h('p', { class: 'lead', text: 'One click puts the page, photos and music online. You get a normal link to send her. Publish again any time after you change something.' }),
     h('div', { class: 'grid2' }, f('GitHub username', 'owner'), f('Repository', 'repo')), h('div', { class: 'grid2' }, f('Branch', 'branch', 'main'), f('Folder', 'folder', 'simran-bday')),
-    field('Her link (the address you will share)', bind(h('input', { type: 'text', placeholder: 'https://username.github.io/repo/' }), gh, 'siteUrl'), 'Leave empty to guess it automatically. Edit if your website address is different.'),
+    field('Her link (the address you will share)', bind(h('input', { type: 'text', placeholder: herLink() }), gh, 'siteUrl'), 'Leave empty and I will use: ' + herLink() + ' — edit it if your website address is different.'),
     field('GitHub access token', tokenIn, 'Create one at github.com → Settings → Developer settings → Fine-grained tokens. Choose only this repository, permission “Contents: Read and write”. It stays in this browser and is sent only to GitHub.'),
     h('label', { style: 'display:flex;gap:8px;align-items:center;margin-bottom:10px' }, remember, 'Remember the token on this device'),
     h('div', { class: 'row' }, pubBtn), log, out));
@@ -489,9 +508,48 @@ function renderPublish(p){
     h('p', { class: 'lead', style: 'margin-bottom:0', text: 'Pages on free GitHub are public: anyone who has the link (or finds the repository) can see your photos and words. For something this personal, use a new repository just for this, and do not post the link publicly. The secret question in Basics adds a light lock.' })));
   p.append(h('div', { class: 'card' }, h('button', { class: 'btn danger', onclick: async () => { if(!confirm('Start over with the sample text? Your photos and audio will be removed from this browser.')) return; for(const id of [...media.keys()]) await dropMedia(id); cfg = clone(SAMPLE); changed(); setTab('basics'); } }, 'Reset everything to the sample')));
 }
-function shareBox(link){
+function autoSiteUrl(){ try{ if(/^https?:$/.test(location.protocol) && /admin\.html$/i.test(location.pathname)) return location.origin + location.pathname.replace(/admin\.html$/i, ''); }catch(e){} return ''; }
+function herLink(){ return (gh.siteUrl || '').trim() || autoSiteUrl() || `https://${(gh.owner || '').trim()}.github.io/${(gh.repo || '').trim()}/`; }
+function openDlg(title, ...kids){
+  const d = $('#dlg'); d.replaceChildren(h('div', { class: 'box' }, h('div', { class: 'row', style: 'margin-bottom:8px' }, h('h2', { text: title, style: 'flex:1;margin:0' }), h('button', { class: 'btn sec sm', onclick: closeDlg, 'aria-label': 'Close' }, '✕')), kids)); d.hidden = false;
+}
+function closeDlg(){ $('#dlg').hidden = true; }
+$('#dlg').addEventListener('click', e => { if(e.target.id === 'dlg') closeDlg(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeDlg(); });
+function openShare(){
+  const up = pubSig !== null && pubSig === sigNow();
+  openDlg('Share her surprise 💗',
+    up ? h('div', { class: 'note ok', text: '✅ She will see your latest version.' })
+       : h('div', { class: 'note', text: pubSig === null ? '💡 You have not published yet — the link will not show your surprise until you press 🚀 Publish.' : '💡 You have unpublished changes. Press 🚀 Publish first so she sees the newest version.' }),
+    shareBox(herLink(), false));
+}
+function askToken(){
+  const tok = h('input', { type: 'password', placeholder: 'github_pat_…', autocomplete: 'off' }); tok.value = gh.token || '';
+  const rem = h('input', { type: 'checkbox' }); rem.checked = !!gh.remember;
+  openDlg('Connect to GitHub once',
+    h('p', { class: 'lead', text: 'To put your surprise online I need a GitHub access token. You only do this once if you tick “Remember”.' }),
+    field('GitHub access token', tok, 'GitHub → Settings → Developer settings → Fine-grained tokens → this repository only → permission “Contents: Read and write”.'),
+    h('label', { style: 'display:flex;gap:8px;align-items:center;margin-bottom:12px' }, rem, 'Remember on this device (not on shared computers)'),
+    h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => { gh.token = tok.value.trim(); gh.remember = rem.checked; try{ gh.remember ? localStorage.setItem('sbadmin_token', gh.token) : localStorage.removeItem('sbadmin_token'); }catch(e){} if(!gh.token){ tok.focus(); return; } doPublish(); } }, '🚀 Publish now'),
+      h('button', { class: 'btn sec', onclick: () => { closeDlg(); setTab('publish'); } }, 'Change repository / folder')));
+}
+async function doPublish(){
+  const log = h('pre', { class: 'log' }), out = h('div');
+  const say = m => { log.textContent += m + '\n'; log.scrollTop = log.scrollHeight; };
+  openDlg('Publishing… 🚀', log, out);
+  const title = () => $('#dlg h2');
+  try{
+    await publishToGitHub(say); await markPublished();
+    title().textContent = 'Published! 🎉'; out.append(shareBox(herLink(), true));
+  }catch(e){
+    say('✗ ' + e.message); title().textContent = 'Could not publish';
+    out.append(h('div', { class: 'note bad', text: e.message }), h('button', { class: 'btn sec sm', onclick: askToken }, 'Change token'));
+  }
+}
+function quickPublish(){ if(!(gh.token || '').trim()) return askToken(); doPublish(); }
+function shareBox(link, justPublished){
   const msg = 'I made something for you 💗 Open it when you have a quiet minute: ' + link;
-  return h('div', { class: 'note ok' }, h('b', { text: '🎉 Published! Her link:' }), h('div', { class: 'link', style: 'margin:8px 0' }, h('input', { type: 'text', value: link, readonly: true }), h('button', { class: 'btn sm', onclick: e => { navigator.clipboard?.writeText(link); e.target.textContent = 'Copied ✓'; } }, 'Copy')),
+  return h('div', { class: 'note ok' }, h('b', { text: justPublished ? '🎉 Published! Her link:' : 'Her link:' }), h('div', { class: 'link', style: 'margin:8px 0' }, h('input', { type: 'text', value: link, readonly: true }), h('button', { class: 'btn sm', onclick: e => { navigator.clipboard?.writeText(link); e.target.textContent = 'Copied ✓'; } }, 'Copy')),
     h('div', { class: 'row' }, h('a', { class: 'btn sm', href: 'https://wa.me/?text=' + encodeURIComponent(msg), target: '_blank', rel: 'noopener', style: 'text-decoration:none' }, 'Share on WhatsApp'), navigator.share ? h('button', { class: 'btn sec sm', onclick: () => navigator.share({ title: 'A surprise 💗', text: 'I made something for you 💗', url: link }).catch(() => {}) }, 'Share…') : null),
     h('small', { style: 'display:block;margin-top:8px', text: 'The site can take 1–2 minutes to update the first time. If you see "404", wait a moment and refresh. (GitHub → repository → Settings → Pages must be switched on.)' }));
 }
@@ -535,7 +593,7 @@ async function publishToGitHub(say){
   await api(`/repos/${o}/${r}/git/refs/heads/${branch}`, { method: 'PATCH', body: JSON.stringify({ sha: nc.sha }) });
   say('✓ Published. GitHub is now putting it online…');
   changed();
-  return `https://${o}.github.io/${r}/`;
+  return herLink();
 }
 
 /* backup / restore / import */
@@ -572,11 +630,13 @@ function setTab(id){
   TABS.find(t => t.id === id).render(p);
 }
 TABS.forEach(t => $('#nav').append(h('button', { 'data-id': t.id, onclick: () => { setTab(t.id); const map = { story: 'story', photos: 'memories', coupons: 'promises', openwhen: 'whenopen', stars: 'stars', letter: 'letterS', reasons: 'balloons' }; if(map[t.id]){ $('#scene').value = map[t.id]; renderPreview(); } } }, h('span', { text: t.icon }), t.label)));
-$('#hPublish').addEventListener('click', () => setTab('publish'));
+$('#hSave').addEventListener('click', saveNow);
+$('#hPublish').addEventListener('click', quickPublish);
+$('#hShare').addEventListener('click', openShare);
 window.addEventListener('beforeunload', e => { if($('#saved').textContent.startsWith('Saving')){ e.preventDefault(); e.returnValue = ''; } });
 
-window.__admin = { get cfg(){ return cfg; }, media, setTab, addPhotoBlob, exportConfig, viewerHtml, buildSingleFile, publishToGitHub, makeBackup, restoreBackup, importFromSite, gh, renderPreview, changed, kvGet };
-loadProject().then(() => { setTab('basics'); renderPreview(); });
+window.__admin = { get cfg(){ return cfg; }, saveNow, quickPublish, openShare, herLink, get pubSig(){ return pubSig; }, media, setTab, addPhotoBlob, exportConfig, viewerHtml, buildSingleFile, publishToGitHub, makeBackup, restoreBackup, importFromSite, gh, renderPreview, changed, kvGet };
+loadProject().then(() => { setTab('basics'); renderPreview(); updatePubState(); });
 </script>
 </body>
 </html>
