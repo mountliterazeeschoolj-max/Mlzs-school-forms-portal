@@ -12643,7 +12643,7 @@ async function submitExpoFeedback(e){
     form.reset();
     say('Thank you! Your feedback has been submitted. — TEAM MLZS');
   } catch(err){
-    say('Could not submit. Please check your internet and try again.');
+    say(err && err.code === '23505' ? 'Feedback has already been submitted from this mobile number.' : 'Could not submit. Please check your internet and try again.');
   } finally {
     btn.disabled = false;
   }
