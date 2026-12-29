@@ -110,6 +110,45 @@ canvas{position:fixed;inset:0;pointer-events:none}
 @keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .shake{animation:shake .35s}
 @media (prefers-reduced-motion:reduce){.float-heart{display:none}.gift,.balloon,.envelope,.star,.flame{animation:none}.reason,.tl li,.paper{animation:none;opacity:1}}
+
+/* video-style scenes */
+#splash,#nameS,#balloons,#memories{background:linear-gradient(#f6efe6,#d9c6f2);color:#4b2a6b}
+#splash p,#nameS p,#balloons p,#memories>p{color:#5d3f7d}
+#splash h1{color:#7b1f55;position:relative}
+.tree{width:min(300px,78vw);height:auto;overflow:visible}
+.tree .trunk{fill:none;stroke:#8a5a44;stroke-linecap:round;stroke-dasharray:400;stroke-dashoffset:400}
+.active .tree .trunk{animation:grow 1.4s forwards}
+@keyframes grow{to{stroke-dashoffset:0}}
+.tree circle{opacity:0;transform-box:fill-box;transform-origin:center}
+.active .tree circle{animation:bloom .6s forwards}
+@keyframes bloom{from{opacity:0;transform:scale(0)}to{opacity:.85;transform:scale(1)}}
+.fly{position:absolute;top:18%;left:-12%;font-size:2.4rem}
+.active .fly{animation:fly 3.5s forwards}
+@keyframes fly{30%{transform:translate(30vw,-40px) rotate(12deg)}60%{transform:translate(50vw,30px) rotate(-10deg)}100%{transform:translate(72vw,-20px)}}
+.letters{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;margin:28px 0}
+.letters b{font:700 clamp(3rem,15vw,6.5rem)/1.1 Poppins,sans-serif;text-shadow:0 2px 0 #0002,0 5px 0 #0002,0 12px 18px #0003}
+.active .letters b{animation:drop .7s backwards cubic-bezier(.2,1.6,.4,1)}
+@keyframes drop{from{opacity:0;transform:translateY(-120px) scale(.3)}}
+#reasons .note{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%) rotate(-2deg);width:min(300px,82vw);padding:28px 20px;background:#fffdf7;color:#3b2a45;border-radius:8px;box-shadow:0 18px 50px #0005;font:700 1.6rem 'Dancing Script',cursive;z-index:60;animation:pop .4s}
+@keyframes pop{from{opacity:0;scale:.5}}
+#memories .photo.flip{animation:flip .6s;transform-origin:left center}
+@keyframes flip{from{transform:perspective(900px) rotateY(-95deg)}}
+#memories .nav button{background:#7b4fb0}#memories .dots i{background:#7b4fb055}
+#cake{background:radial-gradient(circle at 50% 60%,#4a2a6e,#170a29)}
+.cake .candle{height:30px;width:7px}.cake .flame{width:9px;height:15px}
+.c2{left:76px!important}.c3{left:138px!important}.f2{left:75px!important}.f3{left:137px!important}
+#frameS{background:radial-gradient(circle,#3c2160,#120722)}
+.lantern{margin-top:20px;padding:12px;background:#f3d9a4;border-radius:14px;box-shadow:0 0 45px #ffd9a0aa}
+.lantern img{display:block;width:min(260px,70vw);height:min(360px,48vh);object-fit:cover;border-radius:8px}
+.lantern img.fade{animation:fade .8s}@keyframes fade{from{opacity:0}}
+#finale{background:#150a35}
+.cat{width:130px;flex:none}
+@media (prefers-reduced-motion:reduce){.tree .trunk,.tree circle,.letters b,.fly{animation:none!important;opacity:1;stroke-dashoffset:0}}
+.yearnote{font-size:1.7rem;color:#5d3f7d;margin-top:12px}
+#letterS{background:linear-gradient(#fbeee6,#f5d5c4);color:#6b2d4a}
+.bunting{font-size:1.8rem;letter-spacing:10px;margin-top:14px}
+.skyline{position:fixed;left:0;right:0;bottom:0;height:90px;background:#05020f;pointer-events:none;z-index:-1;clip-path:polygon(0 60%,8% 60%,8% 30%,16% 30%,16% 70%,25% 70%,25% 10%,32% 10%,32% 55%,45% 55%,45% 35%,54% 35%,54% 75%,63% 75%,63% 20%,72% 20%,72% 60%,84% 60%,84% 40%,92% 40%,92% 65%,100% 65%,100% 100%,0 100%)}
+#splash .tree{filter:drop-shadow(0 0 14px #b794ff88)}
 </style>
 </head>
 <body>
@@ -124,25 +163,29 @@ canvas{position:fixed;inset:0;pointer-events:none}
 
 <section class="scene" id="intro"><div class="gift">🎁</div><p id="greet" class="greet"></p><p>A surprise for</p><h1 class="pink name"></h1><p id="introLine"></p><button class="btn" data-act="start">Unwrap it</button></section>
 
-<section class="scene" id="splash"><h1>Happy<br>Birthday</h1><p id="splashLine"></p></section>
+<section class="scene" id="splash"><span class="fly" aria-hidden="true">🦋</span><svg class="tree" viewBox="0 0 300 260" aria-hidden="true"><path class="trunk" stroke-width="10" d="M150 260V150"/><path class="trunk" stroke-width="5" d="M150 190L100 130M150 170L205 110M150 155V80M150 140L110 75M150 135L190 65"/></svg><h1>Happy Birthday,<br><span class="name"></span></h1><p id="splashLine"></p></section>
 
-<section class="scene" id="cake"><h2 id="wish">Close your eyes &amp; make a wish</h2><input id="wishIn" class="wishin" maxlength="140" placeholder="Whisper it here (only you will ever see it)" aria-label="Your wish"><button class="cake" id="cakeBtn" aria-label="Blow out the candle" data-act="blow"><i class="plate"></i><i class="t1"></i><i class="t2"></i><i class="candle"></i><i class="flame"></i><i class="smoke"></i></button><p class="tiny" id="cakeHint">Tap the cake to blow out the candle</p></section>
+<section class="scene" id="cake"><h2 id="wish">Close your eyes &amp; make a wish</h2><input id="wishIn" class="wishin" maxlength="140" placeholder="Whisper it here (only you will ever see it)" aria-label="Your wish"><button class="cake" id="cakeBtn" aria-label="Blow out the candle" data-act="blow"><i class="plate"></i><i class="t1"></i><i class="t2"></i><i class="candle"></i><i class="flame"></i><i class="smoke"></i><i class="candle c2"></i><i class="flame f2"></i><i class="candle c3"></i><i class="flame f3"></i></button><p class="tiny" id="cakeHint">Tap the cake to blow out the candle</p></section>
+
+<section class="scene" id="nameS"><p>Your name, in balloons 🎈</p><div class="letters" id="letters"></div><p>Happy birthday, so very glad it’s you</p><button class="btn" data-act="next">Keep going</button></section>
+
+<section class="scene" id="frameS"><h2>Moments of you ✨</h2><div class="lantern"><img id="slide" alt="A memory"></div><button class="btn" data-act="next">One more surprise</button></section>
 
 <section class="scene" id="balloons"><h2>Pop the balloons 🎈</h2><p>Each one holds a reason you're loved.</p><div class="row" id="row"></div><div id="reasons" style="display:contents"></div><button class="btn" id="balNext" disabled data-act="next">Keep going</button></section>
 
 <section class="scene" id="story"><h2>Our story, so far 💞</h2><p>Every chapter, because of you.</p><div class="counter card" id="counter" hidden><p class="tiny" id="sinceLbl"></p><div class="big" id="cDays"></div><p id="cYMD"></p><p class="tiny" id="cClock"></p></div><ul class="tl" id="tl"></ul><button class="btn" data-act="next">Keep going</button></section>
 
-<section class="scene" id="memories"><h2>A walk down memory lane 📸</h2><p>Tap the photo, or swipe, to flip through</p><div class="photo" id="photo" data-act="photo" data-arg="1"><div class="phwrap"><img id="img" alt=""><div class="fb" id="fb">💗</div></div><span class="cap" id="cap"></span><span class="pdate" id="pdate"></span></div><div class="nav"><button aria-label="Previous photo" data-act="photo" data-arg="-1">‹</button><div class="dots" id="dots"></div><button aria-label="Next photo" data-act="photo" data-arg="1">›</button></div><button class="btn" data-act="next">Keep going</button></section>
+<section class="scene" id="memories"><h2>A walk down memory lane 📸</h2><p>Tap the photo, or swipe, to flip through</p><p class="script yearnote">What a year<br>to make you smile 🌸</p><div class="photo" id="photo" data-act="photo" data-arg="1"><div class="phwrap"><img id="img" alt=""><div class="fb" id="fb">💗</div></div><span class="cap" id="cap"></span><span class="pdate" id="pdate"></span></div><div class="nav"><button aria-label="Previous photo" data-act="photo" data-arg="-1">‹</button><div class="dots" id="dots"></div><button aria-label="Next photo" data-act="photo" data-arg="1">›</button></div><button class="btn" data-act="next">Keep going</button></section>
 
 <section class="scene" id="promises"><h2>Love coupons 🎟️</h2><p>Yours to redeem, anytime. No expiry. No excuses.</p><div class="grid" id="coupons"></div><button class="btn" data-act="next">Keep going</button></section>
 
 <section class="scene" id="whenopen"><h2>Open when… 💌</h2><p>Little letters for the days you need them.</p><div id="envs" style="width:100%;display:flex;flex-direction:column;align-items:center"></div><button class="btn" data-act="next">Keep going</button></section>
 
-<section class="scene" id="letterS"><h2>One last thing, <span class="name"></span>…</h2><button class="envelope" id="env" aria-label="Open your letter" data-act="letter">💌</button><div class="letter" id="letter" data-act="skip"><h2>Dear <span class="name"></span>,</h2><div id="typed"></div><p id="sig" class="script" style="text-align:right;font-size:1.6rem;color:var(--ink)"></p></div><button class="btn" id="fin" style="display:none" data-act="next">Continue</button></section>
+<section class="scene" id="letterS"><h2>One last thing, <span class="name"></span>…</h2><div class="bunting" aria-hidden="true">🌸🌼🌷🌼🌸</div><button class="envelope" id="env" aria-label="Open your letter" data-act="letter">💌</button><div class="letter" id="letter" data-act="skip"><h2>Dear <span class="name"></span>,</h2><div id="typed"></div><p id="sig" class="script" style="text-align:right;font-size:1.6rem;color:var(--ink)"></p></div><button class="btn" id="fin" style="display:none" data-act="next">Continue</button></section>
 
 <section class="scene" id="stars"><h2 id="starsTitle">Wishes for your year ✨</h2><p>Tap each star.</p><div class="sky" id="sky"></div><div id="starText" class="card" aria-live="polite"></div><button class="btn" id="starNext" disabled data-act="next">Almost there</button></section>
 
-<section class="scene" id="finale"><h1>Happy<br>Birthday<br><span class="pink name"></span>!</h1><p id="foot"></p><p class="script" id="ily" style="font-size:2rem;color:var(--gold)"></p><p class="tiny" id="wishBack"></p>
+<section class="scene" id="finale"><div class="skyline" aria-hidden="true"></div><h1>Happy<br>Birthday<br><span class="pink name"></span>!</h1><svg class="cat" viewBox="0 0 120 120" role="img" aria-label="A cat in a party hat"><path d="M60 4L42 45h36z" fill="#ff6f91"/><circle cx="60" cy="6" r="6" fill="#ffd166"/><path d="M28 62L24 32l26 16zM92 62l4-30-26 16z" fill="#f4e7da"/><ellipse cx="60" cy="78" rx="38" ry="34" fill="#f4e7da"/><circle cx="46" cy="74" r="5" fill="#2c2233"/><circle cx="74" cy="74" r="5" fill="#2c2233"/><path d="M55 85h10l-5 5z" fill="#e5637f"/><path d="M60 90q-6 8-12 1M60 90q6 8 12 1M34 86H12M34 93l-20 7M86 86h22M86 93l20 7" stroke="#8a6a70" stroke-width="2" fill="none"/></svg><p id="foot"></p><p class="script" id="ily" style="font-size:2rem;color:var(--gold)"></p><p class="tiny" id="wishBack"></p>
 <button class="heart-tap" id="tapHeart" aria-label="Send a little love" data-act="heart"><span style="font-size:2.6rem" id="hIcon">🤍</span><span class="hint" id="hHint">tap for a little love</span></button>
 <div class="row2"><button class="btn" id="voiceBtn" hidden data-act="voice">🎙️ A message from <span class="sender"></span></button><button class="btn soft" data-act="card">💌 Save your birthday card</button><button class="btn soft" data-act="replay">Replay</button></div><p class="tiny" id="timestamp" style="margin-top:16px"></p></section>
 
@@ -212,13 +255,14 @@ $('ily').textContent = 'I love you, ' + CONFIG.name + '.';
 $('starsTitle').textContent = CONFIG.starsTitle;
 
 /* scene flow (empty or switched-off sections are skipped) */
-const flow = ['intro','splash','cake']
+const flow = ['intro','splash','cake','nameS']
   .concat(on('balloons') && has(CONFIG.reasons) ? ['balloons'] : [])
   .concat(on('story') && (has(CONFIG.timeline) || CONFIG.since) ? ['story'] : [])
   .concat(on('memories') && has(CONFIG.memories) ? ['memories'] : [])
   .concat(on('promises') && has(CONFIG.promises) ? ['promises'] : [])
   .concat(on('openWhen') && has(CONFIG.openWhen) ? ['whenopen'] : [])
   .concat(has(CONFIG.letter) ? ['letterS'] : [])
+  .concat(on('memories') && has(CONFIG.memories) ? ['frameS'] : [])
   .concat(on('stars') && has(CONFIG.wishes) ? ['stars'] : [])
   .concat(['finale']);
 let current = null;
@@ -232,6 +276,7 @@ function go(id){
   prog.style.visibility = (i <= 0) ? 'hidden' : 'visible';
   const sc = $(id); if(sc) sc.scrollTop = 0;
   if(id === 'story') enterStory();
+  if(id === 'frameS') slideShow();
   if(id === 'finale') enterFinale();
 }
 function next(){ const i = flow.indexOf(current); if(i >= 0 && i < flow.length - 1) go(flow[i + 1]); }
@@ -310,7 +355,7 @@ function tryGate(){
 $('gateIn').addEventListener('keydown', e => { if(e.key === 'Enter') tryGate(); });
 function start(){
   if(music && musicOK && soundOn) music.play().catch(()=>{});
-  chime([523, 659]); go('splash'); setTimeout(() => { if(current === 'splash') next(); }, 2200);
+  chime([523, 659]); go('splash'); setTimeout(() => { if(current === 'splash') next(); }, 5000);
 }
 
 /* cake + wish */
@@ -332,8 +377,8 @@ CONFIG.reasons.forEach((t, i) => {
   b.addEventListener('click', e => {
     if(b.classList.contains('popped')) return;
     b.classList.add('popped'); chime([440 + i * 30]); sparkle(e.clientX || innerWidth / 2, e.clientY || innerHeight / 2, 8);
-    const c = document.createElement('div'); c.className = 'reason card'; c.textContent = '💗 ' + t; $('reasons').appendChild(c);
-    if(c.scrollIntoView) c.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+    const c = document.createElement('div'); c.className = 'note'; c.textContent = t; c.onclick = () => c.remove(); $('reasons').replaceChildren(c);
+    setTimeout(() => c.remove(), 3500);
     if(++popped === CONFIG.reasons.length){ $('balNext').disabled = false; chime([659, 784, 988]); }
   });
   $('row').appendChild(b);
@@ -388,7 +433,7 @@ function showPhoto(){
   $('cap').textContent = m.caption || ''; $('pdate').textContent = m.date || '';
   [...$('dots').children].forEach((d, k) => d.classList.toggle('on', k === idx));
 }
-function photoStep(n){ if(!CONFIG.memories.length) return; idx = (idx + n + CONFIG.memories.length) % CONFIG.memories.length; showPhoto(); chime([587 + idx * 40], .25); }
+function photoStep(n){ if(!CONFIG.memories.length) return; idx = (idx + n + CONFIG.memories.length) % CONFIG.memories.length; showPhoto(); $('photo').classList.remove('flip'); void $('photo').offsetWidth; $('photo').classList.add('flip'); chime([587 + idx * 40], .25); }
 showPhoto();
 (function swipe(){
   let x0 = null, moved = false; const el = $('photo');
@@ -469,6 +514,34 @@ CONFIG.wishes.forEach((w, i) => {
 });
 if(!CONFIG.wishes.length || preview) $('starNext').disabled = false;
 
+/* blossom tree, balloon name, slideshow */
+const tree = document.querySelector('.tree');
+for(let i = 0; i < 170; i++){
+  const a = Math.random() * 6.283, t = Math.sqrt(Math.random()), c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  c.setAttribute('cx', 150 + Math.cos(a) * t * 120); c.setAttribute('cy', 90 + Math.sin(a) * t * 80); c.setAttribute('r', 4 + Math.random() * 7);
+  c.setAttribute('fill', ['#b794ff','#d8c7ff','#9b7bff','#e9a8e0'][i % 4]); c.style.animationDelay = (1 + Math.random() * 1.8) + 's'; tree.appendChild(c);
+}
+Array.from(CONFIG.name).forEach((ch, i) => { const b = document.createElement('b'); b.textContent = ch.toUpperCase(); b.style.color = ['#9b5de5','#f15bb5','#5a9be6','#e0a100','#00a884'][i % 5]; b.style.animationDelay = (i * .25) + 's'; $('letters').appendChild(b); });
+let slideN = 0, slideT = null;
+function slideShow(){
+  clearInterval(slideT);
+  const show = () => { if(current !== 'frameS'){ clearInterval(slideT); return; } const e = $('slide'); e.src = CONFIG.memories[slideN++ % CONFIG.memories.length].src || ''; e.classList.remove('fade'); void e.offsetWidth; e.classList.add('fade'); };
+  slideN = 0; show(); slideT = setInterval(show, 2500);
+}
+function fireworks(){
+  if(reduce || !FX.confetti || current !== 'finale') return; const c = $('heartfx'), x = c.getContext('2d'); if(!x) return;
+  c.width = innerWidth; c.height = innerHeight; let p = [], f = 0;
+  (function draw(){
+    x.clearRect(0, 0, c.width, c.height);
+    if(current !== 'finale' || f > 600) return;
+    if(f++ % 40 === 0){ const cx = Math.random() * c.width, cy = c.height * (.1 + Math.random() * .4), col = colors[Math.floor(Math.random() * 5)];
+      for(let i = 0; i < 50; i++){ const a = i / 50 * 6.283, v = 1 + Math.random() * 3; p.push({ x:cx, y:cy, vx:Math.cos(a) * v, vy:Math.sin(a) * v, l:70, c:col }); } }
+    p = p.filter(q => --q.l > 0);
+    p.forEach(q => { q.x += q.vx; q.y += q.vy; q.vy += .03; q.vx *= .98; x.globalAlpha = q.l / 70; x.fillStyle = q.c; x.fillRect(q.x, q.y, 3, 3); });
+    x.globalAlpha = 1; requestAnimationFrame(draw);
+  })();
+}
+
 /* finale */
 let loveSent = 0;
 function burstHeart(e){
@@ -487,7 +560,7 @@ function burstHeart(e){
   }
 }
 function enterFinale(){
-  confetti(); setTimeout(heartFormation, 600);
+  confetti(); setTimeout(fireworks, 600);
   const w = store.get('wish'); if(w) $('wishBack').textContent = 'Your wish — “' + w + '” — is sealed with the stars ✨';
   $('timestamp').textContent = 'Opened with love on ' + new Date().toLocaleDateString(undefined, { day:'numeric', month:'long', year:'numeric' });
   if(voice && voiceOK) $('voiceBtn').hidden = false;
@@ -546,6 +619,11 @@ document.addEventListener('click', e => {
 
 /* hooks for the admin panel's live preview */
 window.__sb = { go, flow: flow.slice(), get current(){ return current; } };
+
+let holdT = null, held = false;
+$('mute').addEventListener('pointerdown', () => { held = false; holdT = setTimeout(() => { held = true; if(!preview) location.href = 'admin.html'; }, 2000); });
+['pointerup','pointerleave','pointercancel'].forEach(n => $('mute').addEventListener(n, () => clearTimeout(holdT)));
+$('mute').addEventListener('click', e => { if(held) e.stopPropagation(); });
 
 /* boot */
 if(preview && CONFIG.__previewScene && flow.includes(CONFIG.__previewScene)) go(CONFIG.__previewScene);
