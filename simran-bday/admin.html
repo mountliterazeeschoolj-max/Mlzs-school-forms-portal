@@ -479,7 +479,7 @@ function renderPublish(p){
   p.append(h('div', { class: 'card' }, h('b', { text: '🚀 Option 1 — Publish to my website (GitHub) — recommended' }),
     h('p', { class: 'lead', text: 'One click puts the page, photos and music online. You get a normal link to send her. Publish again any time after you change something.' }),
     h('div', { class: 'grid2' }, f('GitHub username', 'owner'), f('Repository', 'repo')), h('div', { class: 'grid2' }, f('Branch', 'branch', 'main'), f('Folder', 'folder', 'simran-bday')),
-    field('Her link (the address you will share)', bind(h('input', { type: 'text', placeholder: herLink() }), gh, 'siteUrl'), 'Leave empty and I will use: ' + herLink() + ' — edit it if your website address is different.'),
+    field('Her link (the address you will share)', bind(h('input', { type: 'url', name: 'her-site-link', autocomplete: 'off', placeholder: herLink() }), gh, 'siteUrl'), 'Leave empty and I will use: ' + herLink() + ' — edit it if your website address is different.'),
     field('GitHub access token', tokenIn, 'Create one at github.com → Settings → Developer settings → Fine-grained tokens. Choose only this repository, permission “Contents: Read and write”. It stays in this browser and is sent only to GitHub.'),
     h('label', { style: 'display:flex;gap:8px;align-items:center;margin-bottom:10px' }, remember, 'Remember the token on this device'),
     h('div', { class: 'row' }, pubBtn), log, out));
@@ -509,7 +509,7 @@ function renderPublish(p){
   p.append(h('div', { class: 'card' }, h('button', { class: 'btn danger', onclick: async () => { if(!confirm('Start over with the sample text? Your photos and audio will be removed from this browser.')) return; for(const id of [...media.keys()]) await dropMedia(id); cfg = clone(SAMPLE); changed(); setTab('basics'); } }, 'Reset everything to the sample')));
 }
 function autoSiteUrl(){ try{ if(/^https?:$/.test(location.protocol) && /admin\.html$/i.test(location.pathname)) return location.origin + location.pathname.replace(/admin\.html$/i, ''); }catch(e){} return ''; }
-function herLink(){ return (gh.siteUrl || '').trim() || autoSiteUrl() || `https://${(gh.owner || '').trim()}.github.io/${(gh.repo || '').trim()}/`; }
+function herLink(){ const u = (gh.siteUrl || '').trim(); return (/^https?:\/\//i.test(u) ? u : '') || autoSiteUrl() || `https://${(gh.owner || '').trim()}.github.io/${(gh.repo || '').trim()}/`; }
 function openDlg(title, ...kids){
   const d = $('#dlg'); d.replaceChildren(h('div', { class: 'box' }, h('div', { class: 'row', style: 'margin-bottom:8px' }, h('h2', { text: title, style: 'flex:1;margin:0' }), h('button', { class: 'btn sec sm', onclick: closeDlg, 'aria-label': 'Close' }, '✕')), kids)); d.hidden = false;
 }
