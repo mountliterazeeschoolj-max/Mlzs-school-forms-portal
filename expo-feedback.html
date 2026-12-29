@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Litera Expo Feedback - Mount Litera Zee School, Jhansi</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;padding:16px 10px;background:#e9edf0;font-family:'Segoe UI',Arial,sans-serif;color:#1a2b3c}
+  main{max-width:720px;margin:0 auto;background:#fdfdfb;border:1px solid #c9d2da;padding:20px}
+  header{text-align:center;border-bottom:3px double #8b1e2f;padding-bottom:12px;margin-bottom:16px}
+  h1{font-size:22px;margin:6px 0}
+  label.f{display:block;font-size:13px;font-weight:700;color:#5c6b78;margin-bottom:12px}
+  input[type=text],input[type=tel],textarea{display:block;width:100%;margin-top:4px;padding:10px;border:1px solid #c9d2da;border-radius:3px;font:inherit;font-size:16px}
+  textarea{min-height:90px}
+  fieldset{border:1px solid #c9d2da;border-radius:4px;margin:0 0 14px}
+  legend{font-size:14px;font-weight:600}
+  fieldset label{display:inline-block;margin:6px 14px 2px 0;font-size:14px}
+  input[type=radio]{accent-color:#8b1e2f}
+  button{width:100%;padding:13px;border:0;border-radius:4px;background:#8b1e2f;color:#fff;font-family:inherit;font-size:16px;font-weight:600;cursor:pointer}
+  button:disabled{opacity:.6}
+  #msg{text-align:center;font-weight:600;color:#8b1e2f;min-height:20px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>Mount Litera Zee School, Jhansi</div>
+  <h1>Litera Expo Parent Feedback</h1>
+  <div>Annual Exhibition 2026&ndash;27</div>
+</header>
+<form id="f">
+  <label class="f">Name of student<input type="text" name="student_name" maxlength="120" required></label>
+  <label class="f">Class &amp; section<input type="text" name="class_sec" maxlength="40" required></label>
+  <label class="f">Father / mother name<input type="text" name="parent_name" maxlength="120" required></label>
+  <label class="f">Mobile (10 digits)<input type="tel" name="mobile" maxlength="16" required></label>
+  <div id="qs"></div>
+  <label class="f">Your suggestions for future exhibitions<textarea name="suggestions" maxlength="2000"></textarea></label>
+  <button>Submit feedback</button>
+  <p id="msg" role="status"></p>
+</form>
+</main>
+<script>
+const URL_ = 'https://iabzcjgudcrmylidtetl.supabase.co/rest/v1/expo_feedback';
+const KEY = 'sb_publishable_yEMuhb-NT0BtFfRt0quPGA_s6oG8088';
+const G = ['Excellent','Very Good','Good','Needs Improvement'];
+const QUESTIONS = [
+  ["How would you rate the overall exhibition?", ['Excellent','Very Good','Good','Average']],
+  ["How would you rate the creativity and presentation of the students' projects?", G],
+  ["Were the exhibits informative and educational?", ['Yes, highly informative','To a great extent','To some extent','Needs improvement']],
+  ["How would you rate the students' confidence and explanation of their projects?", G],
+  ["Did the exhibition reflect the students' understanding, creativity and practical learning?", ['Very Much','To a great extent','To some extent','Not Much']]
+];
+document.getElementById('qs').innerHTML = QUESTIONS.map(([q,opts],i) =>
+  `<fieldset><legend>${i+1}. ${q}</legend>` +
+  opts.map(o => `<label><input type="radio" name="q${i+1}" value="${o}" required> ${o}</label>`).join('') +
+  `</fieldset>`).join('');
+
+const form = document.getElementById('f'), msg = document.getElementById('msg');
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(form));
+  for (const k in data) data[k] = data[k].trim();
+  let m = data.mobile.replace(/\D/g,'');
+  if (m.length === 12 && m.startsWith('91')) m = m.slice(2);
+  else if (m.length === 11 && m.startsWith('0')) m = m.slice(1);
+  if (!/^[6-9]\d{9}$/.test(m)) { msg.textContent = 'Please enter a valid 10-digit mobile number.'; return; }
+  if (!data.student_name || !data.class_sec || !data.parent_name) { msg.textContent = 'Please fill in all the name and class fields.'; return; }
+  data.mobile = m;
+  const btn = form.querySelector('button');
+  btn.disabled = true; msg.textContent = 'Submitting...';
+  try {
+    const res = await fetch(URL_, {
+      method: 'POST',
+      headers: { apikey: KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify(data)
+    });
+    if (!res.ok) throw new Error(res.status);
+    form.reset();
+    msg.textContent = 'Thank you! Your feedback has been submitted. — TEAM MLZS';
+  } catch (err) {
+    msg.textContent = 'Could not submit. Please check your internet and try again.';
+  } finally {
+    btn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
