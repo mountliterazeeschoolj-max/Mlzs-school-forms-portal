@@ -675,6 +675,11 @@
       <h3>Staff Data Bank</h3>
       <p>Log in or register, then fill in &amp; update your staff record</p>
     </div>
+    <div class="card" id="cardExpo" onclick="showView('expoFeedbackView')">
+      <div class="icon">⭐</div>
+      <h3>Litera Expo Feedback</h3>
+      <p>Parent feedback — Annual Exhibition 2026–27</p>
+    </div>
     <div class="card" id="cardFees" onclick="openFeeLookup()">
       <div class="icon">🧾</div>
       <h3>Check Fee Status</h3>
@@ -689,6 +694,31 @@
     </div>
   </div>
   <a class="oasis-lookup-link" onclick="openOasisLookup()">🔍 Staff — Find your CBSE Oasis ID by name &amp; date of birth</a>
+</div>
+
+<!-- ================= LITERA EXPO FEEDBACK (public) ================= -->
+<div class="sheet" id="expoFeedbackView" style="display:none;">
+  <div class="back-nav"><a onclick="showView('landingView')">← Back to Forms Portal</a></div>
+  <div class="header">
+    <img id="expoLogo" alt="Mount Litera Zee School Jhansi Logo" class="logo">
+    <div class="school-name">Mount Litera Zee School, Jhansi</div>
+    <h1>Litera Expo Parent Feedback</h1>
+    <div class="session">Annual Exhibition 2026–27</div>
+  </div>
+  <form id="expoForm" onsubmit="submitExpoFeedback(event)">
+    <div class="row two">
+      <div class="field"><label for="expoStudent">Name of student</label><input type="text" id="expoStudent" name="student_name" maxlength="120" required></div>
+      <div class="field"><label for="expoClass">Class &amp; section</label><input type="text" id="expoClass" name="class_sec" maxlength="40" required></div>
+    </div>
+    <div class="row two">
+      <div class="field"><label for="expoParent">Father / mother name</label><input type="text" id="expoParent" name="parent_name" maxlength="120" required></div>
+      <div class="field"><label for="expoMobile">Mobile (10 digits)</label><input type="tel" id="expoMobile" name="mobile" maxlength="16" required></div>
+    </div>
+    <div id="expoQuestions"></div>
+    <div class="field"><label for="expoSuggestions">Your suggestions for future exhibitions</label><textarea id="expoSuggestions" name="suggestions" maxlength="2000"></textarea></div>
+    <div class="actions"><button type="submit" class="btn-primary" id="expoSubmitBtn">Submit feedback</button></div>
+    <div class="status" id="expoStatus" role="status"></div>
+  </form>
 </div>
 
 <!-- ================= PRINT REQUEST VIEW (public) ================= -->
@@ -2085,6 +2115,7 @@
     <button class="tab-btn" id="tabDuty" onclick="switchTab('duty')">Duty Chart</button>
     <button class="tab-btn" id="tabCardPrinter" onclick="switchTab('cardprinter')">Print Cards</button>
     <button class="tab-btn" id="tabPrintDesk" onclick="switchTab('printdesk')">Print Desk</button>
+    <button class="tab-btn" id="tabExpo" onclick="switchTab('expo')">Expo Feedback</button>
   </div>
 
   <div id="overviewArea" style="display:none;"></div>
@@ -2972,6 +3003,13 @@
   </div>
   </div>
 
+  <div id="expoArea" style="display:none;">
+    <div class="toolbar" style="margin-bottom:12px;">
+      <button class="btn-primary" onclick="exportExpoCsv()">Download CSV</button>
+      <span id="expoCount"></span>
+    </div>
+    <div class="table-container" id="expoTable"></div>
+  </div>
   <div class="stats" id="statsRow"></div>
 
   <div class="table-container">
@@ -3729,7 +3767,7 @@ async function performFeeSelfLookup(){
 
 /* ============ VIEW SWITCHING ============ */
 function showView(id){
-  ['landingView','printRequestView','studentFormView','class11FormView','staffFormView','staffThankYouView','staffLoginScreen','staffResetConfirmScreen','staffVerifyEmailScreen','staffEditView','gateScreen','adminVerifyEmailScreen','mainPanel','adminResetRequestScreen','adminResetConfirmScreen','adminChangePasswordScreen'].forEach(v => {
+  ['landingView','expoFeedbackView','printRequestView','studentFormView','class11FormView','staffFormView','staffThankYouView','staffLoginScreen','staffResetConfirmScreen','staffVerifyEmailScreen','staffEditView','gateScreen','adminVerifyEmailScreen','mainPanel','adminResetRequestScreen','adminResetConfirmScreen','adminChangePasswordScreen'].forEach(v => {
     const el = document.getElementById(v);
     if(v === id){
       el.style.display = 'block';
@@ -6269,6 +6307,7 @@ async function switchTab(tab){
   document.getElementById('tabDuty').classList.toggle('active', tab === 'duty');
   document.getElementById('tabCardPrinter').classList.toggle('active', tab === 'cardprinter');
   document.getElementById('tabPrintDesk').classList.toggle('active', tab === 'printdesk');
+  document.getElementById('tabExpo').classList.toggle('active', tab === 'expo');
   document.getElementById('searchBox').value = '';
 
   const isOverview = tab === 'overview';
@@ -6281,7 +6320,8 @@ async function switchTab(tab){
   const isDuty = tab === 'duty';
   const isCardPrinter = tab === 'cardprinter';
   const isPrintDesk = tab === 'printdesk';
-  const isSpecial = isOverview || isFees || isLiteraKit || isTimetable || isAttendance || isAcademic || isAdmission || isDuty || isCardPrinter || isPrintDesk;
+  const isSpecial = isOverview || isFees || isLiteraKit || isTimetable || isAttendance || isAcademic || isAdmission || isDuty || isCardPrinter || isPrintDesk || tab === 'expo';
+  document.getElementById('expoArea').style.display = tab === 'expo' ? 'block' : 'none';
   document.getElementById('pdArea').style.display = isPrintDesk ? 'block' : 'none';
   document.getElementById('overviewArea').style.display = isOverview ? 'block' : 'none';
   document.getElementById('feeArea').style.display = isFees ? 'block' : 'none';
@@ -6300,7 +6340,9 @@ async function switchTab(tab){
   document.getElementById('exportCsvBtn').style.display = isSpecial ? 'none' : '';
   document.getElementById('exportFilesBtn').style.display = isSpecial ? 'none' : '';
 
-  if(isOverview){
+  if(tab === 'expo'){
+    await loadExpoFeedback();
+  } else if(isOverview){
     await loadOverview();
   } else if(isFees){
     await loadFeePortal();
@@ -6328,7 +6370,8 @@ async function switchTab(tab){
 
 /* Refreshes whichever tab is currently open — the Overview dashboard or a per-form table. */
 function refreshCurrentTab(){
-  if(currentTab === 'overview') loadOverview();
+  if(currentTab === 'expo') loadExpoFeedback();
+  else if(currentTab === 'overview') loadOverview();
   else if(currentTab === 'fees') loadFeePortal();
   else if(currentTab === 'literakit') loadLiteraKitPortal();
   else if(currentTab === 'timetable') loadTimetable();
@@ -12547,6 +12590,93 @@ window.addEventListener('resize', () => {
 
 cnpPopulateFonts();
 cnpRefreshAll();
+
+/* ============ LITERA EXPO FEEDBACK ============ */
+const EXPO_G = ['Excellent','Very Good','Good','Needs Improvement'];
+const EXPO_QUESTIONS = [
+  ['Overall', 'How would you rate the overall exhibition?', ['Excellent','Very Good','Good','Average']],
+  ['Creativity', "How would you rate the creativity and presentation of the students' projects?", EXPO_G],
+  ['Informative', 'Were the exhibits informative and educational?', ['Yes, highly informative','To a great extent','To some extent','Needs improvement']],
+  ['Confidence', "How would you rate the students' confidence and explanation of their projects?", EXPO_G],
+  ['Learning', "Did the exhibition reflect the students' understanding, creativity and practical learning?", ['Very Much','To a great extent','To some extent','Not Much']]
+];
+let expoRows = [];
+
+document.getElementById('expoLogo').src = document.querySelector('#landingView .logo').src;
+document.getElementById('expoQuestions').innerHTML = EXPO_QUESTIONS.map(([, q, opts], i) =>
+  `<fieldset><legend>${i+1}. ${q}</legend><div class="choice-group">` +
+  opts.map(o => `<label class="choice"><input type="radio" name="q${i+1}" value="${o}" required> ${o}</label>`).join('') +
+  `</div></fieldset>`).join('');
+if(location.hash === '#expo') showView('expoFeedbackView');
+
+async function submitExpoFeedback(e){
+  e.preventDefault();
+  const form = document.getElementById('expoForm');
+  const status = document.getElementById('expoStatus');
+  const say = msg => { status.textContent = msg; status.classList.add('visible'); };
+  const data = Object.fromEntries(new FormData(form));
+  for(const k in data) data[k] = data[k].trim();
+  let m = data.mobile.replace(/\D/g,'');
+  if(m.length === 12 && m.startsWith('91')) m = m.slice(2);
+  else if(m.length === 11 && m.startsWith('0')) m = m.slice(1);
+  if(!/^[6-9]\d{9}$/.test(m)){ say('Please enter a valid 10-digit mobile number.'); return; }
+  if(!data.student_name || !data.class_sec || !data.parent_name){ say('Please fill in the names and class.'); return; }
+  data.mobile = m;
+  const btn = document.getElementById('expoSubmitBtn');
+  btn.disabled = true; say('Submitting...');
+  try{
+    const { error } = await supabaseClient.from('expo_feedback').insert(data);
+    if(error) throw error;
+    form.reset();
+    say('Thank you! Your feedback has been submitted. — TEAM MLZS');
+  } catch(err){
+    say('Could not submit. Please check your internet and try again.');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function loadExpoFeedback(){
+  const box = document.getElementById('expoTable');
+  box.innerHTML = '<div class="loading">Loading...</div>';
+  const rows = [];
+  for(let from = 0; ; from += 1000){
+    const { data, error } = await supabaseClient.from('expo_feedback').select('*')
+      .order('submitted_at', { ascending:false }).range(from, from + 999);
+    if(error){ box.innerHTML = '<div class="empty">Could not load feedback. Press Refresh to try again.</div>'; return; }
+    rows.push(...data);
+    if(data.length < 1000) break;
+  }
+  expoRows = rows;
+  document.getElementById('expoCount').textContent = rows.length + ' responses';
+  if(!rows.length){ box.innerHTML = '<div class="empty">No feedback yet.</div>'; return; }
+  const head = ['Date','Student','Class','Parent','Mobile'].concat(EXPO_QUESTIONS.map(q => q[0]), 'Suggestions', '');
+  box.innerHTML = '<table><thead><tr>' + head.map(h => `<th>${h}</th>`).join('') + '</tr></thead><tbody>' +
+    rows.map(r => '<tr>' + expoCells(r).map(v => `<td>${escapeHtml(String(v || ''))}</td>`).join('') +
+      `<td><button class="del-btn" onclick="deleteExpoFeedback('${r.id}')">Delete</button></td></tr>`).join('') +
+    '</tbody></table>';
+}
+function expoCells(r){
+  return [new Date(r.submitted_at).toLocaleString('en-IN'), r.student_name, r.class_sec, r.parent_name, r.mobile,
+    r.q1, r.q2, r.q3, r.q4, r.q5, r.suggestions];
+}
+async function deleteExpoFeedback(id){
+  if(!confirm('Delete this response?')) return;
+  const { error } = await supabaseClient.from('expo_feedback').delete().eq('id', id);
+  if(error){ alert('Could not delete.'); return; }
+  loadExpoFeedback();
+}
+function exportExpoCsv(){
+  if(!expoRows.length){ alert('No records to export yet.'); return; }
+  const cell = v => { let t = String(v || ''); if(/^[=+\-@]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g,'""') + '"'; };
+  const head = ['Date','Student','Class','Parent','Mobile'].concat(EXPO_QUESTIONS.map(q => q[1]), 'Suggestions');
+  const csv = [head].concat(expoRows.map(expoCells)).map(r => r.map(cell).join(',')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type:'text/csv;charset=utf-8' }));
+  a.download = 'litera-expo-feedback.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
 </script>
 <div id="cnpPrintRoot" style="display:none;"></div>
 </body>
