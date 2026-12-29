@@ -72,7 +72,53 @@
       "text": "Another year of you, and I'm still the luckiest person I know."
     }
   ],
-  "memories": [],
+  "memories": [
+    {
+      "src": "media/photo-01.jpg",
+      "caption": "",
+      "date": ""
+    },
+    {
+      "src": "media/photo-02.jpg",
+      "caption": "",
+      "date": ""
+    },
+    {
+      "src": "media/photo-03.jpg",
+      "caption": "",
+      "date": ""
+    },
+    {
+      "src": "media/photo-04.jpg",
+      "caption": "",
+      "date": ""
+    },
+    {
+      "src": "media/photo-05.jpg",
+      "caption": "",
+      "date": ""
+    },
+    {
+      "src": "media/photo-06.jpg",
+      "caption": "",
+      "date": ""
+    },
+    {
+      "src": "media/photo-07.jpg",
+      "caption": "",
+      "date": ""
+    },
+    {
+      "src": "media/photo-08.jpg",
+      "caption": "",
+      "date": ""
+    },
+    {
+      "src": "media/photo-09.jpg",
+      "caption": "",
+      "date": ""
+    }
+  ],
   "promises": [
     {
       "icon": "🚶‍♀️",
