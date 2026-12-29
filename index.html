@@ -697,6 +697,13 @@
 </div>
 
 <!-- ================= LITERA EXPO FEEDBACK (public) ================= -->
+<style>
+  .expo-stars{display:flex;flex-direction:row-reverse;justify-content:flex-end;gap:4px;}
+  .expo-stars input{position:absolute;opacity:0;width:1px;height:1px;}
+  .expo-stars label{font-size:36px;line-height:1.2;color:#c9d2da;cursor:pointer;padding:0 2px;}
+  .expo-stars input:checked ~ label,.expo-stars label:hover,.expo-stars label:hover ~ label{color:#e5a100;}
+  .expo-stars input:focus-visible + label{outline:2px solid #1d5a8c;border-radius:4px;}
+</style>
 <div class="sheet" id="expoFeedbackView" style="display:none;">
   <div class="back-nav"><a onclick="showView('landingView')">← Back to Forms Portal</a></div>
   <div class="header">
@@ -715,6 +722,10 @@
       <div class="field"><label for="expoMobile">Mobile (10 digits)</label><input type="tel" id="expoMobile" name="mobile" maxlength="16" required></div>
     </div>
     <div id="expoQuestions"></div>
+    <fieldset>
+      <legend>Rate Litera Expo</legend>
+      <div class="expo-stars"><input type="radio" id="expoStar5" name="rating" value="5" required><label for="expoStar5" title="5 out of 5" aria-label="5 out of 5">★</label><input type="radio" id="expoStar4" name="rating" value="4" required><label for="expoStar4" title="4 out of 5" aria-label="4 out of 5">★</label><input type="radio" id="expoStar3" name="rating" value="3" required><label for="expoStar3" title="3 out of 5" aria-label="3 out of 5">★</label><input type="radio" id="expoStar2" name="rating" value="2" required><label for="expoStar2" title="2 out of 5" aria-label="2 out of 5">★</label><input type="radio" id="expoStar1" name="rating" value="1" required><label for="expoStar1" title="1 out of 5" aria-label="1 out of 5">★</label></div>
+    </fieldset>
     <div class="field"><label for="expoSuggestions">Your suggestions for future exhibitions</label><textarea id="expoSuggestions" name="suggestions" maxlength="2000"></textarea></div>
     <div class="actions"><button type="submit" class="btn-primary" id="expoSubmitBtn">Submit feedback</button></div>
     <div class="status" id="expoStatus" role="status"></div>
@@ -12591,6 +12602,8 @@ window.addEventListener('resize', () => {
 cnpPopulateFonts();
 cnpRefreshAll();
 
+</script>
+<script>
 /* ============ LITERA EXPO FEEDBACK ============ */
 const EXPO_G = ['Excellent','Very Good','Good','Needs Improvement'];
 const EXPO_QUESTIONS = [
@@ -12622,6 +12635,7 @@ async function submitExpoFeedback(e){
   if(!/^[6-9]\d{9}$/.test(m)){ say('Please enter a valid 10-digit mobile number.'); return; }
   if(!data.student_name || !data.class_sec || !data.parent_name){ say('Please fill in the names and class.'); return; }
   data.mobile = m;
+  data.rating = Number(data.rating);
   const btn = document.getElementById('expoSubmitBtn');
   btn.disabled = true; say('Submitting...');
   try{
@@ -12648,16 +12662,18 @@ async function loadExpoFeedback(){
     if(data.length < 1000) break;
   }
   expoRows = rows;
-  document.getElementById('expoCount').textContent = rows.length + ' responses';
+  const rated = rows.filter(r => r.rating);
+  const avg = rated.length ? ' · Average rating ' + (rated.reduce((t, r) => t + r.rating, 0) / rated.length).toFixed(1) + ' / 5' : '';
+  document.getElementById('expoCount').textContent = rows.length + ' responses' + avg;
   if(!rows.length){ box.innerHTML = '<div class="empty">No feedback yet.</div>'; return; }
-  const head = ['Date','Student','Class','Parent','Mobile'].concat(EXPO_QUESTIONS.map(q => q[0]), 'Suggestions', '');
+  const head = ['Date','Student','Class','Parent','Mobile','Rating'].concat(EXPO_QUESTIONS.map(q => q[0]), 'Suggestions', '');
   box.innerHTML = '<table><thead><tr>' + head.map(h => `<th>${h}</th>`).join('') + '</tr></thead><tbody>' +
     rows.map(r => '<tr>' + expoCells(r).map(v => `<td>${escapeHtml(String(v || ''))}</td>`).join('') +
       `<td><button class="del-btn" onclick="deleteExpoFeedback('${r.id}')">Delete</button></td></tr>`).join('') +
     '</tbody></table>';
 }
 function expoCells(r){
-  return [new Date(r.submitted_at).toLocaleString('en-IN'), r.student_name, r.class_sec, r.parent_name, r.mobile,
+  return [new Date(r.submitted_at).toLocaleString('en-IN'), r.student_name, r.class_sec, r.parent_name, r.mobile, r.rating,
     r.q1, r.q2, r.q3, r.q4, r.q5, r.suggestions];
 }
 async function deleteExpoFeedback(id){
@@ -12669,7 +12685,7 @@ async function deleteExpoFeedback(id){
 function exportExpoCsv(){
   if(!expoRows.length){ alert('No records to export yet.'); return; }
   const cell = v => { let t = String(v || ''); if(/^[=+\-@]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g,'""') + '"'; };
-  const head = ['Date','Student','Class','Parent','Mobile'].concat(EXPO_QUESTIONS.map(q => q[1]), 'Suggestions');
+  const head = ['Date','Student','Class','Parent','Mobile','Rating (out of 5)'].concat(EXPO_QUESTIONS.map(q => q[1]), 'Suggestions');
   const csv = [head].concat(expoRows.map(expoCells)).map(r => r.map(cell).join(',')).join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type:'text/csv;charset=utf-8' }));
