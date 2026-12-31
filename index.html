@@ -3048,6 +3048,7 @@
     <div class="toolbar" style="margin-bottom:12px;">
       <button class="tab-btn active" id="r12BtnVisitors" onclick="r12Load('visitors')">Visitors</button>
       <button class="tab-btn" id="r12BtnStudents" onclick="r12Load('students')">Student Roll Numbers</button>
+      <button class="tab-btn" id="r12BtnDates" onclick="r12Load('dates')">Practical Dates</button>
       <input type="text" id="r12Filter" placeholder="Search…" oninput="r12Render()" style="max-width:240px;">
       <span id="r12Msg" role="status"></span>
     </div>
@@ -3840,16 +3841,18 @@ function showGate(){ showView('gateScreen'); }
 let r12View = 'visitors', r12Rows = [];
 const R12 = {
   visitors: { table:'class12_lookup_sessions', key:'id', cols:[['created_at','Date'],['visitor_name','Name'],['email','Email'],['mobile','Contact'],['verified_at','Verified'],['searches','Searches']] },
-  students: { table:'class12_roll_numbers', key:'roll_no', cols:[['roll_no','Roll No',1],['candidate_name','Student',1],['mother_name','Mother',1]] }
+  students: { table:'class12_roll_numbers', key:'roll_no', cols:[['roll_no','Roll No',1],['candidate_name','Student',1],['mother_name','Mother',1]] },
+  dates: { table:'class12_practicals', key:'code', cols:[['code','Code'],['subject','Subject'],['practical_date','Practical date',1]] }
 };
 async function r12Load(view){
   r12View = view;
   const c = R12[view], msg = document.getElementById('r12Msg');
   document.getElementById('r12BtnVisitors').classList.toggle('active', view === 'visitors');
   document.getElementById('r12BtnStudents').classList.toggle('active', view === 'students');
+  document.getElementById('r12BtnDates').classList.toggle('active', view === 'dates');
   msg.textContent = 'Loading…';
   const { data, error } = await supabaseClient.from(c.table).select(c.cols.map(x => x[0]).concat(view === 'visitors' ? ['id'] : []).join(','))
-    .order(view === 'visitors' ? 'created_at' : 'roll_no', { ascending: view !== 'visitors' }).limit(1000);
+    .order(view === 'visitors' ? 'created_at' : c.key, { ascending: view !== 'visitors' }).limit(1000);
   if(view !== r12View) return;
   r12Rows = data || [];
   msg.textContent = error ? 'Could not load: ' + error.message : r12Rows.length + ' records';
@@ -3860,10 +3863,10 @@ function r12Render(){
   const q = document.getElementById('r12Filter').value.trim().toLowerCase();
   const show = (k, v) => (k === 'created_at' || k === 'verified_at') ? (v ? new Date(v).toLocaleString('en-IN') : 'No') : String(v ?? '');
   const rows = r12Rows.filter(r => !q || c.cols.some(x => show(x[0], r[x[0]]).toLowerCase().includes(q)));
-  document.getElementById('r12Table').innerHTML = '<table><thead><tr>' + c.cols.map(x => '<th>' + x[1] + '</th>').join('') + (r12View === 'students' ? '<th></th>' : '') + '</tr></thead><tbody>' +
+  document.getElementById('r12Table').innerHTML = '<table><thead><tr>' + c.cols.map(x => '<th>' + x[1] + '</th>').join('') + (r12View !== 'visitors' ? '<th></th>' : '') + '</tr></thead><tbody>' +
     rows.map(r => '<tr data-key="' + escapeHtml(String(r[c.key])) + '">' + c.cols.map(x => '<td>' + (x[2]
       ? '<input type="text" data-col="' + x[0] + '" value="' + escapeHtml(show(x[0], r[x[0]])) + '">'
-      : escapeHtml(show(x[0], r[x[0]]))) + '</td>').join('') + (r12View === 'students' ? '<td><button class="btn-secondary" onclick="r12Save(this)">Save</button></td>' : '') + '</tr>').join('') +
+      : escapeHtml(show(x[0], r[x[0]]))) + '</td>').join('') + (r12View !== 'visitors' ? '<td><button class="btn-secondary" onclick="r12Save(this)">Save</button></td>' : '') + '</tr>').join('') +
     '</tbody></table>';
 }
 async function r12Save(btn){
@@ -3911,7 +3914,13 @@ async function roll12Submit(event, action){
       roll12Show(3);
       say('Email verified. Now enter the student’s details.');
     } else if(data.status === 'ok'){
-      say('Board roll number: ' + data.roll_numbers.join(', '));
+      out.className = 'status visible';
+      out.innerHTML = data.students.map(st =>
+        '<div>Board roll number: <strong>' + escapeHtml(st.roll_no) + '</strong></div>' +
+        '<div class="table-container"><table style="width:100%;margin-top:10px;text-align:left;"><thead><tr><th>Code</th><th>Subject</th><th>Practical date</th></tr></thead><tbody>' +
+        st.subjects.map(x => '<tr><td>' + escapeHtml(x.code) + '</td><td>' + escapeHtml(x.subject) + '</td><td>' + escapeHtml(x.date) + '</td></tr>').join('') +
+        '</tbody></table></div>').join('') +
+        '<div style="margin-top:10px;font-weight:400;font-size:12.5px;">Report in proper school uniform with your School ID Card, practical file, project file and stationery. Attendance on the practical date is mandatory.</div>';
     } else {
       if(data.status === 'expired') roll12Show(1);
       say(({
