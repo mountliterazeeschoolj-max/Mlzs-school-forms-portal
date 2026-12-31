@@ -748,7 +748,7 @@
   </div>
   <form onsubmit="roll12Submit(event,'send')" id="roll12Step1">
     <div class="row"><div class="field"><label for="roll12Visitor">Your name</label><input type="text" id="roll12Visitor" required maxlength="100"></div><div class="field"><label for="roll12Email">Email</label><input type="text" id="roll12Email" required inputmode="email" maxlength="200"></div><div class="field"><label for="roll12Mobile">Contact number</label><input type="tel" id="roll12Mobile" required pattern="[6-9][0-9]{9}" maxlength="10" title="10-digit mobile number"></div></div>
-    <div class="field-hint">The school keeps these details as a record of who searched. Fill in your name and contact number above either way.</div>
+    <div class="field-hint">The school keeps these details, and the student and mother’s names you search for, as a record. Fill in your name and contact number above either way.</div>
     <div class="actions"><button type="submit" class="btn-primary">Send OTP to email</button></div>
     <div style="text-align:center;margin:16px 0 4px;color:var(--muted);font-size:12px;">— or —</div>
     <div class="actions" style="justify-content:center;"><button type="button" class="btn-secondary" id="roll12GoogleBtn" onclick="roll12GoogleSignIn()">Continue with Google</button></div>
@@ -3059,6 +3059,7 @@
   <div id="r12Area" style="display:none;">
     <div class="toolbar" style="margin-bottom:12px;">
       <button class="tab-btn active" id="r12BtnVisitors" onclick="r12Load('visitors')">Visitors</button>
+      <button class="tab-btn" id="r12BtnSearches" onclick="r12Load('searches')">Search Records</button>
       <button class="tab-btn" id="r12BtnStudents" onclick="r12Load('students')">Student Roll Numbers</button>
       <button class="tab-btn" id="r12BtnDates" onclick="r12Load('dates')">Practical Dates</button>
       <input type="text" id="r12Filter" placeholder="Search…" oninput="r12Render()" style="max-width:240px;">
@@ -3852,7 +3853,8 @@ function showGate(){ showView('gateScreen'); }
 
 let r12View = 'visitors', r12Rows = [];
 const R12 = {
-  visitors: { table:'class12_lookup_sessions', key:'id', cols:[['created_at','Date'],['visitor_name','Name'],['email','Email'],['mobile','Contact'],['verified_at','Verified'],['searches','Searches']] },
+  visitors: { table:'class12_lookup_sessions', key:'id', cols:[['created_at','Date'],['visitor_name','Name'],['email','Email'],['mobile','Contact'],['verified_at','Verified'],['searches','Searches']], log:true },
+  searches: { table:'class12_search_log', key:'id', log:true, cols:[['created_at','Date'],['visitor_name','Visitor'],['mobile','Contact'],['email','Email'],['student_searched','Child searched'],['mother_searched',"Mother's name"],['roll_no','Roll No']] },
   students: { table:'class12_roll_numbers', key:'roll_no', cols:[['roll_no','Roll No',1],['candidate_name','Student',1],['mother_name','Mother',1]] },
   dates: { table:'class12_practicals', key:'code', cols:[['code','Code'],['subject','Subject'],['practical_date','Practical date',1]] }
 };
@@ -3860,11 +3862,12 @@ async function r12Load(view){
   r12View = view;
   const c = R12[view], msg = document.getElementById('r12Msg');
   document.getElementById('r12BtnVisitors').classList.toggle('active', view === 'visitors');
+  document.getElementById('r12BtnSearches').classList.toggle('active', view === 'searches');
   document.getElementById('r12BtnStudents').classList.toggle('active', view === 'students');
   document.getElementById('r12BtnDates').classList.toggle('active', view === 'dates');
   msg.textContent = 'Loading…';
-  const { data, error } = await supabaseClient.from(c.table).select(c.cols.map(x => x[0]).concat(view === 'visitors' ? ['id'] : []).join(','))
-    .order(view === 'visitors' ? 'created_at' : c.key, { ascending: view !== 'visitors' }).limit(1000);
+  const { data, error } = await supabaseClient.from(c.table).select(c.cols.map(x => x[0]).concat(c.log ? ['id'] : []).join(','))
+    .order(c.log ? 'created_at' : c.key, { ascending: !c.log }).limit(1000);
   if(view !== r12View) return;
   r12Rows = data || [];
   msg.textContent = error ? 'Could not load: ' + error.message : r12Rows.length + ' records';
@@ -3873,12 +3876,12 @@ async function r12Load(view){
 function r12Render(){
   const c = R12[r12View];
   const q = document.getElementById('r12Filter').value.trim().toLowerCase();
-  const show = (k, v) => (k === 'created_at' || k === 'verified_at') ? (v ? new Date(v).toLocaleString('en-IN') : 'No') : String(v ?? '');
+  const show = (k, v) => (k === 'created_at' || k === 'verified_at') ? (v ? new Date(v).toLocaleString('en-IN') : 'No') : String(v ?? (k === 'roll_no' ? 'Not found' : ''));
   const rows = r12Rows.filter(r => !q || c.cols.some(x => show(x[0], r[x[0]]).toLowerCase().includes(q)));
-  document.getElementById('r12Table').innerHTML = '<table><thead><tr>' + c.cols.map(x => '<th>' + x[1] + '</th>').join('') + (r12View !== 'visitors' ? '<th></th>' : '') + '</tr></thead><tbody>' +
+  document.getElementById('r12Table').innerHTML = '<table><thead><tr>' + c.cols.map(x => '<th>' + x[1] + '</th>').join('') + (!c.log ? '<th></th>' : '') + '</tr></thead><tbody>' +
     rows.map(r => '<tr data-key="' + escapeHtml(String(r[c.key])) + '">' + c.cols.map(x => '<td>' + (x[2]
       ? '<input type="text" data-col="' + x[0] + '" value="' + escapeHtml(show(x[0], r[x[0]])) + '">'
-      : escapeHtml(show(x[0], r[x[0]]))) + '</td>').join('') + (r12View !== 'visitors' ? '<td><button class="btn-secondary" onclick="r12Save(this)">Save</button></td>' : '') + '</tr>').join('') +
+      : escapeHtml(show(x[0], r[x[0]]))) + '</td>').join('') + (!c.log ? '<td><button class="btn-secondary" onclick="r12Save(this)">Save</button></td>' : '') + '</tr>').join('') +
     '</tbody></table>';
 }
 async function r12Save(btn){

@@ -78,7 +78,7 @@
   </div>
   <form onsubmit="roll12Submit(event,'send')" id="roll12Step1">
     <div class="row"><div class="field"><label for="roll12Visitor">Your name</label><input type="text" id="roll12Visitor" required maxlength="100"></div><div class="field"><label for="roll12Email">Email</label><input type="text" id="roll12Email" required inputmode="email" maxlength="200"></div><div class="field"><label for="roll12Mobile">Contact number</label><input type="tel" id="roll12Mobile" required pattern="[6-9][0-9]{9}" maxlength="10" title="10-digit mobile number"></div></div>
-    <div class="field-hint">The school keeps these details as a record of who searched. Fill in your name and contact number above either way.</div>
+    <div class="field-hint">The school keeps these details, and the student and mother’s names you search for, as a record. Fill in your name and contact number above either way.</div>
     <div class="actions"><button type="submit" class="btn-primary">Send OTP to email</button></div>
     <div style="text-align:center;margin:16px 0 4px;color:var(--muted);font-size:12px;">— or —</div>
     <div class="actions" style="justify-content:center;"><button type="button" class="btn-secondary" id="roll12GoogleBtn" onclick="roll12GoogleSignIn()">Continue with Google</button></div>
