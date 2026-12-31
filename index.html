@@ -685,6 +685,11 @@
       <h3>Check Fee Status</h3>
       <p>Parents — view your ward's fee dues by admission no. &amp; date of birth</p>
     </div>
+    <div class="card" id="cardRoll12" onclick="showView('roll12View')">
+      <div class="icon">🔢</div>
+      <h3>Class XII Board Roll Number</h3>
+      <p>Find your roll number by name &amp; date of birth</p>
+    </div>
   </div>
   <div class="cards" id="cardPrintRow" style="padding-top:0;display:none;">
     <div class="card" id="cardPrint" onclick="showView('printRequestView')">
@@ -728,6 +733,25 @@
     <div class="field"><label for="expoSuggestions">Your suggestions for future exhibitions</label><textarea id="expoSuggestions" name="suggestions" maxlength="2000"></textarea></div>
     <div class="actions"><button type="submit" class="btn-primary" id="expoSubmitBtn">Submit feedback</button></div>
     <div class="status" id="expoStatus" role="status"></div>
+  </form>
+</div>
+
+<!-- ================= CLASS XII ROLL NUMBER (public) ================= -->
+<div class="sheet" id="roll12View" style="display:none;">
+  <div class="back-nav"><a onclick="showView('landingView')">← Back to Forms Portal</a></div>
+  <div class="header">
+    <div class="school-name">Mount Litera Zee School, Jhansi</div>
+    <div class="eyebrow">CBSE Board Examination 2027</div>
+    <h1>Find Your Class XII Roll Number</h1>
+    <div class="session">Enter your name as in school records, and your date of birth.</div>
+  </div>
+  <form onsubmit="findRoll12(event)">
+    <div class="row two">
+      <div class="field"><label for="roll12Name">Student name</label><input type="text" id="roll12Name" autocomplete="off" required></div>
+      <div class="field"><label for="roll12Dob">Date of birth</label><input type="date" id="roll12Dob" required></div>
+    </div>
+    <div class="actions"><button type="submit" class="btn-primary" id="roll12Btn">Find roll number</button></div>
+    <div class="status" id="roll12Status" role="status"></div>
   </form>
 </div>
 
@@ -3777,7 +3801,7 @@ async function performFeeSelfLookup(){
 
 /* ============ VIEW SWITCHING ============ */
 function showView(id){
-  ['landingView','expoFeedbackView','printRequestView','studentFormView','class11FormView','staffFormView','staffThankYouView','staffLoginScreen','staffResetConfirmScreen','staffVerifyEmailScreen','staffEditView','gateScreen','adminVerifyEmailScreen','mainPanel','adminResetRequestScreen','adminResetConfirmScreen','adminChangePasswordScreen'].forEach(v => {
+  ['landingView','expoFeedbackView','printRequestView','roll12View','studentFormView','class11FormView','staffFormView','staffThankYouView','staffLoginScreen','staffResetConfirmScreen','staffVerifyEmailScreen','staffEditView','gateScreen','adminVerifyEmailScreen','mainPanel','adminResetRequestScreen','adminResetConfirmScreen','adminChangePasswordScreen'].forEach(v => {
     const el = document.getElementById(v);
     if(v === id){
       el.style.display = 'block';
@@ -3795,6 +3819,30 @@ function showView(id){
   if(id === 'staffFormView') maybeShowDraftBanner('draft_staff_form', 'stfDraftBanner');
 }
 function showGate(){ showView('gateScreen'); }
+
+async function findRoll12(event){
+  event.preventDefault();
+  const btn = document.getElementById('roll12Btn');
+  const out = document.getElementById('roll12Status');
+  btn.disabled = true;
+  out.className = 'status visible';
+  out.textContent = 'Searching…';
+  try {
+    const { data, error } = await supabaseClient.rpc('find_class12_roll', {
+      p_name: document.getElementById('roll12Name').value,
+      p_dob: document.getElementById('roll12Dob').value
+    });
+    if(error) throw error;
+    out.textContent = data.status === 'ok' ? 'Your board roll number: ' + data.roll_numbers.join(', ')
+      : data.status === 'locked' ? 'Too many attempts. Try again after an hour or contact the school office.'
+      : 'No match found. Check your name and date of birth, or contact the school office.';
+  } catch(err){
+    console.error(err);
+    out.textContent = 'Could not search right now. Please try again.';
+  } finally {
+    btn.disabled = false;
+  }
+}
 
 function togglePwVisibility(id){
   const input = document.getElementById(id);
