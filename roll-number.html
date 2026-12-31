@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
+<title>Find Your Class XII Roll Number - Mount Litera Zee School, Jhansi</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<style>
+  :root{
+    --ink:#1a2b3c;
+    --line:#c9d2da;
+    --accent:#163a68;
+    --accent-light:#2f8fc4;
+    --paper:#fdfdfb;
+    --field:#f4f6f8;
+    --muted:#5c6b78;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+  body{margin:0;background:#e9edf0;font-family:'Segoe UI', Arial, sans-serif;color:var(--ink);padding:14px 12px;overflow-x:hidden;}
+  .sheet{max-width:820px;margin:0 auto;background:var(--paper);border:1px solid var(--line);box-shadow:0 4px 18px rgba(0,0,0,0.08);}
+  .header{text-align:center;padding:18px 20px 16px;border-bottom:3px solid transparent;border-image:linear-gradient(90deg,var(--accent),var(--accent-light)) 1;position:relative;}
+  .header .school-name{font-size:16px;font-weight:700;color:var(--ink);letter-spacing:0.3px;}
+  .header .eyebrow{letter-spacing:2px;font-size:11px;color:var(--accent);font-weight:700;text-transform:uppercase;}
+  .header h1{margin:6px 0 2px;font-size:22px;letter-spacing:0.5px;}
+  .header .session{font-size:13px;color:var(--muted);}
+  .back-nav{padding:14px 28px 0;}
+  .back-nav a{font-size:12px;color:var(--muted);cursor:pointer;text-decoration:none;}
+  .back-nav a:hover{color:var(--accent);}
+  form{padding:24px 28px 32px;}
+  .row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px;}
+  .row.two{grid-template-columns:1fr 1fr;}
+  .field{display:flex;flex-direction:column;gap:4px;}
+  label{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.4px;}
+  input[type=text],input[type=number],input[type=tel],select,textarea{
+    border:1px solid var(--line);background:var(--field);padding:9px 10px;font-size:16px;
+    border-radius:3px;font-family:inherit;color:var(--ink);width:100%;max-width:100%;
+  }
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;background:#fff;}
+  .field-hint{font-size:11px;color:var(--muted);margin-top:2px;}
+  .actions{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;margin-top:28px;}
+  button{font-family:inherit;font-size:14px;font-weight:600;padding:11px 22px;border-radius:4px;border:1px solid var(--accent);cursor:pointer;}
+  .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent-light));color:#fff;border-color:var(--accent);}
+  .btn-primary:hover{background:#701825;}
+  .btn-secondary{background:#fff;color:var(--accent);}
+  .btn-secondary:hover{background:#eaf2fa;}
+  .status{text-align:center;font-size:14px;color:var(--accent);font-weight:600;margin-top:14px;min-height:18px;padding:0;}
+  .status.visible{background:#eaf2fa;border:1px solid var(--accent);border-radius:5px;padding:12px 14px;}
+  .view-enter{ animation: viewFadeIn 0.4s cubic-bezier(.22,.68,.31,1); }
+  @keyframes viewFadeIn{
+    from{ opacity:0; transform:translateY(10px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+  @media (max-width:640px){
+    body{padding:12px 8px;}
+    .row{grid-template-columns:1fr;}
+    .row.two{grid-template-columns:1fr;}
+    form{padding:18px 16px 24px;}
+    .header{padding:16px 14px 14px;}
+    .header h1{font-size:19px;}
+    .actions{flex-direction:column;}
+    .actions button{width:100%;}
+  }
+  @media print{
+    body{background:#fff;padding:0;}
+    .sheet{box-shadow:none;border:none;max-width:100%;}
+    .actions{display:none;}
+    input,select,textarea{background:#fff;}
+    .back-nav{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= CLASS XII ROLL NUMBER (public) ================= -->
+<div class="sheet view-enter" id="roll12View">
+  <div class="back-nav"><a href="index.html">← Back to Forms Portal</a></div>
+  <div class="header">
+    <div class="school-name">Mount Litera Zee School, Jhansi</div>
+    <div class="eyebrow">CBSE Board Examination 2027</div>
+    <h1>Find Your Class XII Roll Number</h1>
+    <div class="session">Verify your email, then search by student name and mother’s name.</div>
+  </div>
+  <form onsubmit="roll12Submit(event,'send')" id="roll12Step1">
+    <div class="row"><div class="field"><label for="roll12Visitor">Your name</label><input type="text" id="roll12Visitor" required maxlength="100"></div><div class="field"><label for="roll12Email">Email</label><input type="text" id="roll12Email" required inputmode="email" maxlength="200"></div><div class="field"><label for="roll12Mobile">Contact number</label><input type="tel" id="roll12Mobile" required pattern="[6-9][0-9]{9}" maxlength="10" title="10-digit mobile number"></div></div>
+    <div class="field-hint">The school keeps these details as a record of who searched. Fill in your name and contact number above either way.</div>
+    <div class="actions"><button type="submit" class="btn-primary">Send OTP to email</button></div>
+    <div style="text-align:center;margin:16px 0 4px;color:var(--muted);font-size:12px;">— or —</div>
+    <div class="actions" style="justify-content:center;"><button type="button" class="btn-secondary" id="roll12GoogleBtn" onclick="roll12GoogleSignIn()">Continue with Google</button></div>
+  </form>
+  <form onsubmit="roll12Submit(event,'google')" id="roll12StepG" style="display:none;">
+    <div class="field-hint">Signed in as <strong id="roll12GoogleEmail"></strong>.</div>
+    <div class="row two"><div class="field"><label for="roll12GName">Your name</label><input type="text" id="roll12GName" required maxlength="100"></div><div class="field"><label for="roll12GMobile">Contact number</label><input type="tel" id="roll12GMobile" required pattern="[6-9][0-9]{9}" maxlength="10" title="10-digit mobile number"></div></div>
+    <div class="actions"><button type="submit" class="btn-primary">Continue</button></div>
+  </form>
+  <!-- roll12StepG doubles as a silent "finishing up" relay: it is auto-filled and
+       auto-submitted with the name/mobile captured before the Google redirect, so the
+       visitor normally never has to type them twice or even see this form. -->
+  <form onsubmit="roll12Submit(event,'verify')" id="roll12Step2" style="display:none;">
+    <div class="field"><label for="roll12Otp">6-digit OTP from your email</label><input type="text" id="roll12Otp" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"></div>
+    <div class="field-hint">On your phone, you can usually tap the code suggested above the keyboard instead of typing it.</div>
+    <div class="actions"><button type="button" class="btn-secondary" onclick="roll12Show(1)">Change email / resend</button><button type="submit" class="btn-primary">Verify OTP</button></div>
+  </form>
+  <form onsubmit="roll12Submit(event,'search')" id="roll12Step3" style="display:none;">
+    <div class="row two"><div class="field"><label for="roll12Name">Student name</label><input type="text" id="roll12Name" required ></div><div class="field"><label for="roll12Mother">Mother's name</label><input type="text" id="roll12Mother" required ></div></div>
+    <div class="actions"><button type="submit" class="btn-primary">Find roll number</button></div>
+  </form>
+  <div class="status" id="roll12Status" role="status" style="margin:0 28px 24px;"></div>
+</div>
+
+<script>
+/* ============ SUPABASE CONFIG ============
+   Same project as the main Forms Portal (index.html) — this page only
+   calls the public "roll-otp" edge function, so the anon key is all it needs. */
+const SUPABASE_URL = "https://iabzcjgudcrmylidtetl.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlhYnpjamd1ZGNybXlsaWR0ZXRsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU3OTUxMzQsImV4cCI6MjEwMTM3MTEzNH0.gCB0af6GZ7zKVxkH1-egfrI87Bk3s4NwrxJZhX_mIc8";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+function errMsg(e){
+  if(!e) return 'Unknown error';
+  if(typeof e === 'string') return e;
+  if(e.message) return e.message;
+  if(e.error_description) return e.error_description;
+  if(e.details) return e.details;
+  try{ return JSON.stringify(e); } catch(_){ return String(e); }
+}
+
+function escapeHtml(str){
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+/* ============ CLASS XII ROLL NUMBER LOOKUP ============ */
+let roll12Session = null;
+let roll12OtpAbort = null;
+function roll12Show(n){
+  ['1','2','3','G'].forEach(i => { const el = document.getElementById('roll12Step' + i); if(el) el.style.display = (String(n) === i) ? 'block' : 'none'; });
+  if(roll12OtpAbort){ roll12OtpAbort.abort(); roll12OtpAbort = null; }
+  if(n === 2) roll12StartOtpAutofill();
+}
+/* Google sign-in for the roll-number lookup: lets a visitor verify their email via their
+   Google account instead of waiting for an OTP email. Supabase redirects back to this same
+   page; the flag below tells initSession() to route the returning session into the
+   roll-number flow (asking only for name + mobile) instead of anything else.
+   Needs the Google provider enabled in Supabase (already on for staff login in the portal). */
+const ROLL12_GOOGLE_FLAG = 'roll12GoogleOAuthPending';
+const ROLL12_GOOGLE_NAME = 'roll12GoogleName';
+const ROLL12_GOOGLE_MOBILE = 'roll12GoogleMobile';
+async function roll12GoogleSignIn(){
+  const btn = document.getElementById('roll12GoogleBtn');
+  const out = document.getElementById('roll12Status');
+  const say = text => { out.className = 'status visible'; out.textContent = text; };
+  /* Collect name + mobile up front (same fields as the email path) so the visitor is
+     never asked for them twice: they are carried across the Google redirect and used
+     to auto-finish verification the moment the visitor is back on this page. */
+  const name = document.getElementById('roll12Visitor').value.trim();
+  const mobile = document.getElementById('roll12Mobile').value.trim();
+  if(!name){ say('Please enter your name first.'); document.getElementById('roll12Visitor').focus(); return; }
+  if(!/^[6-9]\d{9}$/.test(mobile)){ say('Please enter a valid 10-digit contact number first.'); document.getElementById('roll12Mobile').focus(); return; }
+  btn.disabled = true;
+  try{
+    sessionStorage.setItem(ROLL12_GOOGLE_FLAG, '1');
+    sessionStorage.setItem(ROLL12_GOOGLE_NAME, name);
+    sessionStorage.setItem(ROLL12_GOOGLE_MOBILE, mobile);
+    const { error } = await supabaseClient.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: window.location.origin + window.location.pathname,
+        queryParams: { prompt: 'select_account' }
+      }
+    });
+    if(error){
+      sessionStorage.removeItem(ROLL12_GOOGLE_FLAG);
+      sessionStorage.removeItem(ROLL12_GOOGLE_NAME);
+      sessionStorage.removeItem(ROLL12_GOOGLE_MOBILE);
+      say('Could not start Google sign-in: ' + errMsg(error));
+      btn.disabled = false;
+    }
+    /* On success the browser navigates away to Google, so nothing more to do here. */
+  } catch(err){
+    sessionStorage.removeItem(ROLL12_GOOGLE_FLAG);
+    sessionStorage.removeItem(ROLL12_GOOGLE_NAME);
+    sessionStorage.removeItem(ROLL12_GOOGLE_MOBILE);
+    say('Could not reach the server: ' + errMsg(err));
+    btn.disabled = false;
+  }
+}
+/* Called once a returning Google session is confirmed. Fills the hidden "name + mobile"
+   relay step with what was captured before the redirect and submits it right away, so
+   verification finishes without the visitor doing anything else. If those values are
+   missing (e.g. storage was cleared), the same step is simply left visible for the
+   visitor to fill in by hand. */
+async function roll12ResumeGoogle(){
+  roll12Show('G');
+  const { data } = await supabaseClient.auth.getUser();
+  document.getElementById('roll12GoogleEmail').textContent = data?.user?.email || '';
+  const name = sessionStorage.getItem(ROLL12_GOOGLE_NAME) || '';
+  const mobile = sessionStorage.getItem(ROLL12_GOOGLE_MOBILE) || '';
+  sessionStorage.removeItem(ROLL12_GOOGLE_NAME);
+  sessionStorage.removeItem(ROLL12_GOOGLE_MOBILE);
+  if(name && mobile){
+    document.getElementById('roll12GName').value = name;
+    document.getElementById('roll12GMobile').value = mobile;
+    document.getElementById('roll12StepG').requestSubmit();
+  }
+}
+function roll12StartOtpAutofill(){
+  if(!('OTPCredential' in window) || !navigator.credentials) return;
+  roll12OtpAbort = new AbortController();
+  navigator.credentials.get({
+    otp: { transport: ['sms'] },
+    signal: roll12OtpAbort.signal
+  }).then(otp => {
+    if(otp && otp.code){
+      const field = document.getElementById('roll12Otp');
+      if(field){ field.value = otp.code; }
+    }
+  }).catch(() => {});
+}
+async function roll12Submit(event, action){
+  event.preventDefault();
+  const val = id => document.getElementById(id).value.trim();
+  const out = document.getElementById('roll12Status');
+  const btn = event.target.querySelector('button[type=submit]');
+  const say = text => { out.className = 'status visible'; out.textContent = text; };
+  btn.disabled = true;
+  say('Please wait…');
+  try {
+    const body = {
+      action, session: roll12Session,
+      name: val('roll12Visitor'), email: val('roll12Email'), mobile: val('roll12Mobile'),
+      code: val('roll12Otp'), student: val('roll12Name'), mother: val('roll12Mother')
+    };
+    if(action === 'google'){
+      body.name = val('roll12GName');
+      body.mobile = val('roll12GMobile');
+      const { data: sessionData } = await supabaseClient.auth.getSession();
+      body.access_token = sessionData?.session?.access_token || '';
+    }
+    const { data, error } = await supabaseClient.functions.invoke('roll-otp', { body });
+    if(error) throw error;
+    if(data.status === 'sent'){
+      roll12Session = data.session;
+      document.getElementById('roll12Otp').value = '';
+      roll12Show(2);
+      say('OTP sent. Check your inbox and spam folder. It is valid for 10 minutes.');
+    } else if(data.status === 'verified'){
+      roll12Show(3);
+      say('Email verified. Now enter the student’s details.');
+    } else if(data.status === 'ok'){
+      out.className = 'status visible';
+      out.innerHTML = data.students.map(st =>
+        '<div>Board roll number: <strong>' + escapeHtml(st.roll_no) + '</strong></div>' +
+        '<div class="table-container"><table style="width:100%;margin-top:10px;text-align:left;"><thead><tr><th>Code</th><th>Subject</th><th>Practical date</th></tr></thead><tbody>' +
+        st.subjects.map(x => '<tr><td>' + escapeHtml(x.code) + '</td><td>' + escapeHtml(x.subject) + '</td><td>' + escapeHtml(x.date) + '</td></tr>').join('') +
+        '</tbody></table></div>').join('') +
+        '<div style="margin-top:10px;font-weight:400;font-size:12.5px;">Report in proper school uniform with your School ID Card, practical file, project file and stationery. Attendance on the practical date is mandatory.</div>';
+    } else {
+      if(data.status === 'expired') roll12Show(1);
+      say(({
+        invalid: 'Check your name, email and 10-digit contact number.',
+        wrong: 'That OTP is not correct. Please try again.',
+        expired: 'This session has expired. Please request a new OTP.',
+        limit: 'Too many attempts. Please try later or contact the school office.',
+        not_found: 'No match found. Check both names, or contact the school office.'
+      })[data.status] || 'Something went wrong. Please try again.');
+    }
+  } catch(err){
+    console.error(err);
+    say('Could not connect. Please try again.');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+/* Handles the return trip from "Continue with Google": if a session is present and it was
+   started from this page, resume the roll-number flow automatically. */
+async function initSession(){
+  try{
+    const { data } = await supabaseClient.auth.getSession();
+    if(data && data.session && sessionStorage.getItem(ROLL12_GOOGLE_FLAG)){
+      sessionStorage.removeItem(ROLL12_GOOGLE_FLAG);
+      await roll12ResumeGoogle();
+    }
+  } catch(err){ /* not signed in, stay on the lookup form */ }
+}
+initSession();
+</script>
+</body>
+</html>
