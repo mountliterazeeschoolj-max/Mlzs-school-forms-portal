@@ -240,7 +240,8 @@
   .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:24px 28px 32px;}
   .card{
     border:1px solid var(--line);border-radius:8px;padding:24px 20px;text-align:center;
-    cursor:pointer;background:var(--field);transition:all 0.15s;
+    cursor:pointer;background:var(--field);transition:all 0.15s;text-decoration:none;
+    color:inherit;display:block;
   }
   .card:hover{border-color:var(--accent);background:#eaf2fa;transform:translateY(-2px);}
   .card .icon{font-size:32px;margin-bottom:10px;}
@@ -685,11 +686,11 @@
       <h3>Check Fee Status</h3>
       <p>Parents — view your ward's fee dues by admission no. &amp; date of birth</p>
     </div>
-    <div class="card" id="cardRoll12" onclick="showView('roll12View')">
+    <a class="card" id="cardRoll12" href="roll-number.html">
       <div class="icon">🔢</div>
       <h3>Class XII Board Roll Number</h3>
       <p>Find your roll number by name &amp; mother's name</p>
-    </div>
+    </a>
   </div>
   <div class="cards" id="cardPrintRow" style="padding-top:0;display:none;">
     <div class="card" id="cardPrint" onclick="showView('printRequestView')">
