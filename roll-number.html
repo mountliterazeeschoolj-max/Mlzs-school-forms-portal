@@ -235,8 +235,12 @@ async function roll12Submit(event, action){
     }
     const { data, error } = await supabaseClient.functions.invoke('roll-otp', { body });
     if(error) throw error;
+    /* Capture the session token whenever the backend hands one back — the OTP "sent"
+       step returns one, and so does the Google "verified" step (which skips "sent"
+       entirely). Without this, a Google sign-in never stores a session, so the later
+       "search" request goes out with session: null and gets rejected as expired. */
+    if(data.session) roll12Session = data.session;
     if(data.status === 'sent'){
-      roll12Session = data.session;
       document.getElementById('roll12Otp').value = '';
       roll12Show(2);
       say('OTP sent. Check your inbox and spam folder. It is valid for 10 minutes.');
