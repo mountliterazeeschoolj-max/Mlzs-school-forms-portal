@@ -3839,7 +3839,7 @@ function showGate(){ showView('gateScreen'); }
 
 let r12View = 'visitors', r12Rows = [];
 const R12 = {
-  visitors: { table:'class12_lookup_sessions', key:'id', cols:[['created_at','Date'],['visitor_name','Name',1],['email','Email'],['mobile','Contact',1],['verified_at','Verified'],['searches','Searches']] },
+  visitors: { table:'class12_lookup_sessions', key:'id', cols:[['created_at','Date'],['visitor_name','Name'],['email','Email'],['mobile','Contact'],['verified_at','Verified'],['searches','Searches']] },
   students: { table:'class12_roll_numbers', key:'roll_no', cols:[['roll_no','Roll No',1],['candidate_name','Student',1],['mother_name','Mother',1]] }
 };
 async function r12Load(view){
@@ -3860,10 +3860,10 @@ function r12Render(){
   const q = document.getElementById('r12Filter').value.trim().toLowerCase();
   const show = (k, v) => (k === 'created_at' || k === 'verified_at') ? (v ? new Date(v).toLocaleString('en-IN') : 'No') : String(v ?? '');
   const rows = r12Rows.filter(r => !q || c.cols.some(x => show(x[0], r[x[0]]).toLowerCase().includes(q)));
-  document.getElementById('r12Table').innerHTML = '<table><thead><tr>' + c.cols.map(x => '<th>' + x[1] + '</th>').join('') + '<th></th></tr></thead><tbody>' +
+  document.getElementById('r12Table').innerHTML = '<table><thead><tr>' + c.cols.map(x => '<th>' + x[1] + '</th>').join('') + (r12View === 'students' ? '<th></th>' : '') + '</tr></thead><tbody>' +
     rows.map(r => '<tr data-key="' + escapeHtml(String(r[c.key])) + '">' + c.cols.map(x => '<td>' + (x[2]
       ? '<input type="text" data-col="' + x[0] + '" value="' + escapeHtml(show(x[0], r[x[0]])) + '">'
-      : escapeHtml(show(x[0], r[x[0]]))) + '</td>').join('') + '<td><button class="btn-secondary" onclick="r12Save(this)">Save</button></td></tr>').join('') +
+      : escapeHtml(show(x[0], r[x[0]]))) + '</td>').join('') + (r12View === 'students' ? '<td><button class="btn-secondary" onclick="r12Save(this)">Save</button></td>' : '') + '</tr>').join('') +
     '</tbody></table>';
 }
 async function r12Save(btn){
