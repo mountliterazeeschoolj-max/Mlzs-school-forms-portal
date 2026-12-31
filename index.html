@@ -747,11 +747,22 @@
   </div>
   <form onsubmit="roll12Submit(event,'send')" id="roll12Step1">
     <div class="row"><div class="field"><label for="roll12Visitor">Your name</label><input type="text" id="roll12Visitor" required maxlength="100"></div><div class="field"><label for="roll12Email">Email</label><input type="text" id="roll12Email" required inputmode="email" maxlength="200"></div><div class="field"><label for="roll12Mobile">Contact number</label><input type="tel" id="roll12Mobile" required pattern="[6-9][0-9]{9}" maxlength="10" title="10-digit mobile number"></div></div>
-    <div class="field-hint">The school keeps these details as a record of who searched.</div>
+    <div class="field-hint">The school keeps these details as a record of who searched. Fill in your name and contact number above either way.</div>
     <div class="actions"><button type="submit" class="btn-primary">Send OTP to email</button></div>
+    <div style="text-align:center;margin:16px 0 4px;color:var(--muted);font-size:12px;">— or —</div>
+    <div class="actions" style="justify-content:center;"><button type="button" class="btn-secondary" id="roll12GoogleBtn" onclick="roll12GoogleSignIn()">Continue with Google</button></div>
   </form>
+  <form onsubmit="roll12Submit(event,'google')" id="roll12StepG" style="display:none;">
+    <div class="field-hint">Signed in as <strong id="roll12GoogleEmail"></strong>.</div>
+    <div class="row two"><div class="field"><label for="roll12GName">Your name</label><input type="text" id="roll12GName" required maxlength="100"></div><div class="field"><label for="roll12GMobile">Contact number</label><input type="tel" id="roll12GMobile" required pattern="[6-9][0-9]{9}" maxlength="10" title="10-digit mobile number"></div></div>
+    <div class="actions"><button type="submit" class="btn-primary">Continue</button></div>
+  </form>
+  <!-- roll12StepG doubles as a silent "finishing up" relay: it is auto-filled and
+       auto-submitted with the name/mobile captured before the Google redirect, so the
+       visitor normally never has to type them twice or even see this form. -->
   <form onsubmit="roll12Submit(event,'verify')" id="roll12Step2" style="display:none;">
-    <div class="field"><label for="roll12Otp">6-digit OTP from your email</label><input type="text" id="roll12Otp" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6"></div>
+    <div class="field"><label for="roll12Otp">6-digit OTP from your email</label><input type="text" id="roll12Otp" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"></div>
+    <div class="field-hint">On your phone, you can usually tap the code suggested above the keyboard instead of typing it.</div>
     <div class="actions"><button type="button" class="btn-secondary" onclick="roll12Show(1)">Change email / resend</button><button type="submit" class="btn-primary">Verify OTP</button></div>
   </form>
   <form onsubmit="roll12Submit(event,'search')" id="roll12Step3" style="display:none;">
@@ -3887,8 +3898,91 @@ async function r12Save(btn){
 }
 
 let roll12Session = null;
+let roll12OtpAbort = null;
 function roll12Show(n){
-  [1,2,3].forEach(i => document.getElementById('roll12Step' + i).style.display = i === n ? 'block' : 'none');
+  ['1','2','3','G'].forEach(i => { const el = document.getElementById('roll12Step' + i); if(el) el.style.display = (String(n) === i) ? 'block' : 'none'; });
+  if(roll12OtpAbort){ roll12OtpAbort.abort(); roll12OtpAbort = null; }
+  if(n === 2) roll12StartOtpAutofill();
+}
+/* Google sign-in for the roll-number lookup: lets a visitor verify their email via their
+   Google account instead of waiting for an OTP email. Supabase redirects back to this same
+   page; the flag below tells checkExistingSession() to route the returning session into the
+   roll-number flow (asking only for name + mobile) instead of the admin/staff login checks.
+   Needs the Google provider enabled in Supabase (already on for staff login). */
+const ROLL12_GOOGLE_FLAG = 'roll12GoogleOAuthPending';
+const ROLL12_GOOGLE_NAME = 'roll12GoogleName';
+const ROLL12_GOOGLE_MOBILE = 'roll12GoogleMobile';
+async function roll12GoogleSignIn(){
+  const btn = document.getElementById('roll12GoogleBtn');
+  const out = document.getElementById('roll12Status');
+  const say = text => { out.className = 'status visible'; out.textContent = text; };
+  /* Collect name + mobile up front (same fields as the email path) so the visitor is
+     never asked for them twice: they are carried across the Google redirect and used
+     to auto-finish verification the moment the visitor is back on this page. */
+  const name = document.getElementById('roll12Visitor').value.trim();
+  const mobile = document.getElementById('roll12Mobile').value.trim();
+  if(!name){ say('Please enter your name first.'); document.getElementById('roll12Visitor').focus(); return; }
+  if(!/^[6-9]\d{9}$/.test(mobile)){ say('Please enter a valid 10-digit contact number first.'); document.getElementById('roll12Mobile').focus(); return; }
+  btn.disabled = true;
+  try{
+    sessionStorage.setItem(ROLL12_GOOGLE_FLAG, '1');
+    sessionStorage.setItem(ROLL12_GOOGLE_NAME, name);
+    sessionStorage.setItem(ROLL12_GOOGLE_MOBILE, mobile);
+    const { error } = await supabaseClient.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: window.location.origin + window.location.pathname + '#roll12',
+        queryParams: { prompt: 'select_account' }
+      }
+    });
+    if(error){
+      sessionStorage.removeItem(ROLL12_GOOGLE_FLAG);
+      sessionStorage.removeItem(ROLL12_GOOGLE_NAME);
+      sessionStorage.removeItem(ROLL12_GOOGLE_MOBILE);
+      say('Could not start Google sign-in: ' + errMsg(error));
+      btn.disabled = false;
+    }
+    /* On success the browser navigates away to Google, so nothing more to do here. */
+  } catch(err){
+    sessionStorage.removeItem(ROLL12_GOOGLE_FLAG);
+    sessionStorage.removeItem(ROLL12_GOOGLE_NAME);
+    sessionStorage.removeItem(ROLL12_GOOGLE_MOBILE);
+    say('Could not reach the server: ' + errMsg(err));
+    btn.disabled = false;
+  }
+}
+/* Called from checkExistingSession() once a returning Google session is confirmed to be
+   the roll-number flow. Fills the hidden "name + mobile" relay step with what was captured
+   before the redirect and submits it right away, so verification finishes without the
+   visitor doing anything else. If those values are missing (e.g. storage was cleared),
+   the same step is simply left visible for the visitor to fill in by hand. */
+async function roll12ResumeGoogle(){
+  showView('roll12View');
+  roll12Show('G');
+  const { data } = await supabaseClient.auth.getUser();
+  document.getElementById('roll12GoogleEmail').textContent = data?.user?.email || '';
+  const name = sessionStorage.getItem(ROLL12_GOOGLE_NAME) || '';
+  const mobile = sessionStorage.getItem(ROLL12_GOOGLE_MOBILE) || '';
+  sessionStorage.removeItem(ROLL12_GOOGLE_NAME);
+  sessionStorage.removeItem(ROLL12_GOOGLE_MOBILE);
+  if(name && mobile){
+    document.getElementById('roll12GName').value = name;
+    document.getElementById('roll12GMobile').value = mobile;
+    document.getElementById('roll12StepG').requestSubmit();
+  }
+}
+function roll12StartOtpAutofill(){
+  if(!('OTPCredential' in window) || !navigator.credentials) return;
+  roll12OtpAbort = new AbortController();
+  navigator.credentials.get({
+    otp: { transport: ['sms'] },
+    signal: roll12OtpAbort.signal
+  }).then(otp => {
+    if(otp && otp.code){
+      const field = document.getElementById('roll12Otp');
+      if(field){ field.value = otp.code; }
+    }
+  }).catch(() => {});
 }
 async function roll12Submit(event, action){
   event.preventDefault();
@@ -3899,11 +3993,18 @@ async function roll12Submit(event, action){
   btn.disabled = true;
   say('Please wait…');
   try {
-    const { data, error } = await supabaseClient.functions.invoke('roll-otp', { body: {
+    const body = {
       action, session: roll12Session,
       name: val('roll12Visitor'), email: val('roll12Email'), mobile: val('roll12Mobile'),
       code: val('roll12Otp'), student: val('roll12Name'), mother: val('roll12Mother')
-    }});
+    };
+    if(action === 'google'){
+      body.name = val('roll12GName');
+      body.mobile = val('roll12GMobile');
+      const { data: sessionData } = await supabaseClient.auth.getSession();
+      body.access_token = sessionData?.session?.access_token || '';
+    }
+    const { data, error } = await supabaseClient.functions.invoke('roll-otp', { body });
     if(error) throw error;
     if(data.status === 'sent'){
       roll12Session = data.session;
@@ -4242,6 +4343,11 @@ async function checkExistingSession(){
         await loadMyStaffRecord();
         return;
       }
+      if(sessionStorage.getItem('roll12GoogleOAuthPending')){
+        sessionStorage.removeItem('roll12GoogleOAuthPending');
+        await roll12ResumeGoogle();
+        return;
+      }
       const role = await verifyAdminSessionOrRejectAccess();
       if(!role) return;
       currentPortalRole = role;
@@ -4251,6 +4357,7 @@ async function checkExistingSession(){
     }
   } catch(err){ /* not logged in, stay on landing view */ }
   sessionStorage.removeItem('staffGoogleOAuthPending');
+  sessionStorage.removeItem('roll12GoogleOAuthPending');
 }
 /* ============ PRINT DESK: public print requests, passport photo sheets, QR codes ============ */
 const PRINT_BUCKET = 'print-uploads';
