@@ -2156,6 +2156,7 @@
     <button class="tab-btn" id="tabCardPrinter" onclick="switchTab('cardprinter')">Print Cards</button>
     <button class="tab-btn" id="tabPrintDesk" onclick="switchTab('printdesk')">Print Desk</button>
     <button class="tab-btn" id="tabExpo" onclick="switchTab('expo')">Expo Feedback</button>
+    <button class="tab-btn" id="tabRoll12" onclick="switchTab('roll12')">Roll Search</button>
   </div>
 
   <div id="overviewArea" style="display:none;"></div>
@@ -3043,6 +3044,16 @@
   </div>
   </div>
 
+  <div id="r12Area" style="display:none;">
+    <div class="toolbar" style="margin-bottom:12px;">
+      <button class="tab-btn active" id="r12BtnVisitors" onclick="r12Load('visitors')">Visitors</button>
+      <button class="tab-btn" id="r12BtnStudents" onclick="r12Load('students')">Student Roll Numbers</button>
+      <input type="text" id="r12Filter" placeholder="Search…" oninput="r12Render()" style="max-width:240px;">
+      <span id="r12Msg" role="status"></span>
+    </div>
+    <div class="table-container" id="r12Table"></div>
+  </div>
+
   <div id="expoArea" style="display:none;">
     <div class="toolbar" style="margin-bottom:12px;">
       <button class="btn-primary" onclick="exportExpoCsv()">Download CSV</button>
@@ -3826,6 +3837,52 @@ function showView(id){
 }
 function showGate(){ showView('gateScreen'); }
 
+let r12View = 'visitors', r12Rows = [];
+const R12 = {
+  visitors: { table:'class12_lookup_sessions', key:'id', cols:[['created_at','Date'],['visitor_name','Name',1],['email','Email'],['mobile','Contact',1],['verified_at','Verified'],['searches','Searches']] },
+  students: { table:'class12_roll_numbers', key:'roll_no', cols:[['roll_no','Roll No',1],['candidate_name','Student',1],['mother_name','Mother',1]] }
+};
+async function r12Load(view){
+  r12View = view;
+  const c = R12[view], msg = document.getElementById('r12Msg');
+  document.getElementById('r12BtnVisitors').classList.toggle('active', view === 'visitors');
+  document.getElementById('r12BtnStudents').classList.toggle('active', view === 'students');
+  msg.textContent = 'Loading…';
+  const { data, error } = await supabaseClient.from(c.table).select(c.cols.map(x => x[0]).concat(view === 'visitors' ? ['id'] : []).join(','))
+    .order(view === 'visitors' ? 'created_at' : 'roll_no', { ascending: view !== 'visitors' }).limit(1000);
+  if(view !== r12View) return;
+  r12Rows = data || [];
+  msg.textContent = error ? 'Could not load: ' + error.message : r12Rows.length + ' records';
+  r12Render();
+}
+function r12Render(){
+  const c = R12[r12View];
+  const q = document.getElementById('r12Filter').value.trim().toLowerCase();
+  const show = (k, v) => (k === 'created_at' || k === 'verified_at') ? (v ? new Date(v).toLocaleString('en-IN') : 'No') : String(v ?? '');
+  const rows = r12Rows.filter(r => !q || c.cols.some(x => show(x[0], r[x[0]]).toLowerCase().includes(q)));
+  document.getElementById('r12Table').innerHTML = '<table><thead><tr>' + c.cols.map(x => '<th>' + x[1] + '</th>').join('') + '<th></th></tr></thead><tbody>' +
+    rows.map(r => '<tr data-key="' + escapeHtml(String(r[c.key])) + '">' + c.cols.map(x => '<td>' + (x[2]
+      ? '<input type="text" data-col="' + x[0] + '" value="' + escapeHtml(show(x[0], r[x[0]])) + '">'
+      : escapeHtml(show(x[0], r[x[0]]))) + '</td>').join('') + '<td><button class="btn-secondary" onclick="r12Save(this)">Save</button></td></tr>').join('') +
+    '</tbody></table>';
+}
+async function r12Save(btn){
+  const c = R12[r12View], tr = btn.closest('tr'), msg = document.getElementById('r12Msg'), key = tr.dataset.key;
+  const changes = {};
+  tr.querySelectorAll('input[data-col]').forEach(i => {
+    changes[i.dataset.col] = r12View === 'students' ? i.value.trim().replace(/\s+/g, ' ').toUpperCase() : i.value.trim();
+  });
+  if(Object.values(changes).some(v => !v)){ msg.textContent = 'Fields cannot be empty.'; return; }
+  btn.disabled = true;
+  const { data, error } = await supabaseClient.from(c.table).update(changes).eq(c.key, key).select(c.key);
+  btn.disabled = false;
+  if(error || !data.length){ msg.textContent = 'Not saved: ' + (error ? error.message : 'admin access is required.'); return; }
+  const row = r12Rows.find(r => String(r[c.key]) === key);
+  Object.assign(row, changes);
+  tr.dataset.key = String(row[c.key]);
+  msg.textContent = 'Saved.';
+}
+
 let roll12Session = null;
 function roll12Show(n){
   [1,2,3].forEach(i => document.getElementById('roll12Step' + i).style.display = i === n ? 'block' : 'none');
@@ -3914,7 +3971,7 @@ async function verifyAdminSessionOrRejectAccess(){
    Follow-up Log — never Delete, Convert to Admission, Transfer Certificates, or Manage RM Access. */
 function applyPortalRoleUI(){
   const isRm = currentPortalRole === 'RM';
-  ['tabOverview','tabStudents','tabClass11','tabStaff','tabFees','tabTimetable','tabAttendance','tabAcademic'].forEach(id => {
+  ['tabOverview','tabStudents','tabClass11','tabStaff','tabFees','tabTimetable','tabAttendance','tabAcademic','tabRoll12'].forEach(id => {
     const el = document.getElementById(id);
     if(el) el.style.display = isRm ? 'none' : '';
   });
@@ -6395,6 +6452,8 @@ async function switchTab(tab){
   document.getElementById('tabCardPrinter').classList.toggle('active', tab === 'cardprinter');
   document.getElementById('tabPrintDesk').classList.toggle('active', tab === 'printdesk');
   document.getElementById('tabExpo').classList.toggle('active', tab === 'expo');
+  document.getElementById('tabRoll12').classList.toggle('active', tab === 'roll12');
+  document.getElementById('r12Area').style.display = tab === 'roll12' ? 'block' : 'none';
   document.getElementById('searchBox').value = '';
 
   const isOverview = tab === 'overview';
@@ -6407,7 +6466,7 @@ async function switchTab(tab){
   const isDuty = tab === 'duty';
   const isCardPrinter = tab === 'cardprinter';
   const isPrintDesk = tab === 'printdesk';
-  const isSpecial = isOverview || isFees || isLiteraKit || isTimetable || isAttendance || isAcademic || isAdmission || isDuty || isCardPrinter || isPrintDesk || tab === 'expo';
+  const isSpecial = isOverview || isFees || isLiteraKit || isTimetable || isAttendance || isAcademic || isAdmission || isDuty || isCardPrinter || isPrintDesk || tab === 'expo' || tab === 'roll12';
   document.getElementById('expoArea').style.display = tab === 'expo' ? 'block' : 'none';
   document.getElementById('pdArea').style.display = isPrintDesk ? 'block' : 'none';
   document.getElementById('overviewArea').style.display = isOverview ? 'block' : 'none';
@@ -6427,7 +6486,9 @@ async function switchTab(tab){
   document.getElementById('exportCsvBtn').style.display = isSpecial ? 'none' : '';
   document.getElementById('exportFilesBtn').style.display = isSpecial ? 'none' : '';
 
-  if(tab === 'expo'){
+  if(tab === 'roll12'){
+    await r12Load('visitors');
+  } else if(tab === 'expo'){
     await loadExpoFeedback();
   } else if(isOverview){
     await loadOverview();
