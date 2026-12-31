@@ -688,7 +688,7 @@
     <div class="card" id="cardRoll12" onclick="showView('roll12View')">
       <div class="icon">🔢</div>
       <h3>Class XII Board Roll Number</h3>
-      <p>Find your roll number by name &amp; date of birth</p>
+      <p>Find your roll number by name &amp; mother's name</p>
     </div>
   </div>
   <div class="cards" id="cardPrintRow" style="padding-top:0;display:none;">
@@ -743,16 +743,22 @@
     <div class="school-name">Mount Litera Zee School, Jhansi</div>
     <div class="eyebrow">CBSE Board Examination 2027</div>
     <h1>Find Your Class XII Roll Number</h1>
-    <div class="session">Enter your name as in school records, and your date of birth.</div>
+    <div class="session">Verify your email, then search by student name and mother’s name.</div>
   </div>
-  <form onsubmit="findRoll12(event)">
-    <div class="row two">
-      <div class="field"><label for="roll12Name">Student name</label><input type="text" id="roll12Name" autocomplete="off" required></div>
-      <div class="field"><label for="roll12Dob">Date of birth</label><input type="date" id="roll12Dob" required></div>
-    </div>
-    <div class="actions"><button type="submit" class="btn-primary" id="roll12Btn">Find roll number</button></div>
-    <div class="status" id="roll12Status" role="status"></div>
+  <form onsubmit="roll12Submit(event,'send')" id="roll12Step1">
+    <div class="row"><div class="field"><label for="roll12Visitor">Your name</label><input type="text" id="roll12Visitor" required maxlength="100"></div><div class="field"><label for="roll12Email">Email</label><input type="text" id="roll12Email" required inputmode="email" maxlength="200"></div><div class="field"><label for="roll12Mobile">Contact number</label><input type="tel" id="roll12Mobile" required pattern="[6-9][0-9]{9}" maxlength="10" title="10-digit mobile number"></div></div>
+    <div class="field-hint">The school keeps these details as a record of who searched.</div>
+    <div class="actions"><button type="submit" class="btn-primary">Send OTP to email</button></div>
   </form>
+  <form onsubmit="roll12Submit(event,'verify')" id="roll12Step2" style="display:none;">
+    <div class="field"><label for="roll12Otp">6-digit OTP from your email</label><input type="text" id="roll12Otp" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6"></div>
+    <div class="actions"><button type="button" class="btn-secondary" onclick="roll12Show(1)">Change email / resend</button><button type="submit" class="btn-primary">Verify OTP</button></div>
+  </form>
+  <form onsubmit="roll12Submit(event,'search')" id="roll12Step3" style="display:none;">
+    <div class="row two"><div class="field"><label for="roll12Name">Student name</label><input type="text" id="roll12Name" required ></div><div class="field"><label for="roll12Mother">Mother's name</label><input type="text" id="roll12Mother" required ></div></div>
+    <div class="actions"><button type="submit" class="btn-primary">Find roll number</button></div>
+  </form>
+  <div class="status" id="roll12Status" role="status" style="margin:0 28px 24px;"></div>
 </div>
 
 <!-- ================= PRINT REQUEST VIEW (public) ================= -->
@@ -3820,25 +3826,48 @@ function showView(id){
 }
 function showGate(){ showView('gateScreen'); }
 
-async function findRoll12(event){
+let roll12Session = null;
+function roll12Show(n){
+  [1,2,3].forEach(i => document.getElementById('roll12Step' + i).style.display = i === n ? 'block' : 'none');
+}
+async function roll12Submit(event, action){
   event.preventDefault();
-  const btn = document.getElementById('roll12Btn');
+  const val = id => document.getElementById(id).value.trim();
   const out = document.getElementById('roll12Status');
+  const btn = event.target.querySelector('button[type=submit]');
+  const say = text => { out.className = 'status visible'; out.textContent = text; };
   btn.disabled = true;
-  out.className = 'status visible';
-  out.textContent = 'Searching…';
+  say('Please wait…');
   try {
-    const { data, error } = await supabaseClient.rpc('find_class12_roll', {
-      p_name: document.getElementById('roll12Name').value,
-      p_dob: document.getElementById('roll12Dob').value
-    });
+    const { data, error } = await supabaseClient.functions.invoke('roll-otp', { body: {
+      action, session: roll12Session,
+      name: val('roll12Visitor'), email: val('roll12Email'), mobile: val('roll12Mobile'),
+      code: val('roll12Otp'), student: val('roll12Name'), mother: val('roll12Mother')
+    }});
     if(error) throw error;
-    out.textContent = data.status === 'ok' ? 'Your board roll number: ' + data.roll_numbers.join(', ')
-      : data.status === 'locked' ? 'Too many attempts. Try again after an hour or contact the school office.'
-      : 'No match found. Check your name and date of birth, or contact the school office.';
+    if(data.status === 'sent'){
+      roll12Session = data.session;
+      document.getElementById('roll12Otp').value = '';
+      roll12Show(2);
+      say('OTP sent. Check your inbox and spam folder. It is valid for 10 minutes.');
+    } else if(data.status === 'verified'){
+      roll12Show(3);
+      say('Email verified. Now enter the student’s details.');
+    } else if(data.status === 'ok'){
+      say('Board roll number: ' + data.roll_numbers.join(', '));
+    } else {
+      if(data.status === 'expired') roll12Show(1);
+      say(({
+        invalid: 'Check your name, email and 10-digit contact number.',
+        wrong: 'That OTP is not correct. Please try again.',
+        expired: 'This session has expired. Please request a new OTP.',
+        limit: 'Too many attempts. Please try later or contact the school office.',
+        not_found: 'No match found. Check both names, or contact the school office.'
+      })[data.status] || 'Something went wrong. Please try again.');
+    }
   } catch(err){
     console.error(err);
-    out.textContent = 'Could not search right now. Please try again.';
+    say('Could not connect. Please try again.');
   } finally {
     btn.disabled = false;
   }
