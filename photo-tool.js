@@ -3,8 +3,9 @@
 const FACE='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13';
 const OCR='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
 const R=35/45;
+const CV='https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.10.0-release.1/dist/opencv.js';
 const CLASSES=['Nursery','LKG','UKG','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
-let el, src, out, box, drag, job=0, built=false;
+let el, src, out, quad, drag, job=0, built=false, face, worker, edgeNote='';
 const loaded={};
 const script=u=>loaded[u]||(loaded[u]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{delete loaded[u];s.remove();no(new Error('load failed'))};document.head.appendChild(s)}));
 const q=id=>document.getElementById(id);
@@ -35,7 +36,7 @@ function build(){
   </div><p id="ptMsg" role="status"></p>
   <div id="ptWork" style="display:none">
     <div class="pt-edit"><canvas id="ptView"></canvas><canvas id="ptOut" width="413" height="531"></canvas></div>
-    <p>Drag the box to move it. Drag the blue dot to resize it.</p>
+    <p>Drag each blue dot onto a corner of the photo. Drag inside to move all four.</p>
     <button type="button" class="btn-secondary" id="ptRot">Rotate 90°</button>
     <p class="pt-row"><label>Student name<input type="text" id="ptName" list="ptNames"></label><label>Registration no. (optional)<input type="text" id="ptReg"></label></p>
     <datalist id="ptNames"></datalist>
@@ -63,55 +64,101 @@ function build(){
   q('ptZip').onclick=()=>zip(false);q('ptZipAll').onclick=()=>zip(true);
   src=document.createElement('canvas');el=q('ptView');out=q('ptOut');
   q('ptCam').onchange=q('ptGal').onchange=e=>load(e.target);
-  q('ptName').oninput=q('ptStrip').onchange=q('ptDate').onchange=()=>box&&draw();
+  q('ptName').oninput=q('ptStrip').onchange=q('ptDate').onchange=()=>quad&&draw();
   q('ptRot').onclick=rotate;q('ptSave').onclick=save;
-  el.onpointerdown=e=>{const p=pos(e);drag={p,b:{...box},size:Math.hypot(p.x-box.x-box.w,p.y-box.y-box.h)<32*p.k};el.setPointerCapture(e.pointerId);job++;say('')};
+  el.onpointerdown=e=>{
+    const p=pos(e),i=quad.findIndex(c=>Math.hypot(p.x-c.x,p.y-c.y)<32*p.k);
+    drag={p,i,q:quad.map(c=>({...c}))};el.setPointerCapture(e.pointerId);job++;say('');
+  };
   el.onpointermove=e=>{
     if(!drag)return;
-    const p=pos(e),dx=p.x-drag.p.x,dy=p.y-drag.p.y,b=drag.b;
-    if(drag.size)fit(b.x,b.y,b.w+dx,b.h+dy);
-    else fit(b.x+dx,b.y+dy,b.w,b.h);
+    const p=pos(e),dx=p.x-drag.p.x,dy=p.y-drag.p.y;
+    quad=drag.q.map((c,i)=>drag.i<0||drag.i===i?{x:clamp(c.x+dx,0,src.width),y:clamp(c.y+dy,0,src.height)}:c);
     draw();
   };
   el.onpointerup=el.onpointercancel=()=>drag=null;
 }
 function pos(e){const r=el.getBoundingClientRect(),k=src.width/r.width;return{x:(e.clientX-r.left)*k,y:(e.clientY-r.top)*k,k}}
-function fit(x,y,w,h){w=clamp(w,60,src.width);h=clamp(h,60,src.height);box={x:clamp(x,0,src.width-w),y:clamp(y,0,src.height-h),w,h}}
+/* quad = photo corners: top-left, top-right, bottom-right, bottom-left. */
+const rect=(x,y,w,h)=>{const x0=clamp(x,0,src.width),y0=clamp(y,0,src.height),x1=clamp(x+w,0,src.width),y1=clamp(y+h,0,src.height);quad=[{x:x0,y:y0},{x:x1,y:y0},{x:x1,y:y1},{x:x0,y:y1}]};
+const len=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+/* Straightens the four corners into a flat rectangle (perspective correction). */
+function flatten(){
+  const [a,b,c,d]=quad,W=Math.max(1,Math.round((len(a,b)+len(d,c))/2)),H=Math.max(1,Math.round((len(a,d)+len(b,c))/2));
+  const s=Math.min(1,900/H),w=Math.max(1,Math.round(W*s)),h=Math.max(1,Math.round(H*s));
+  const dx1=b.x-c.x,dx2=d.x-c.x,dx3=a.x-b.x+c.x-d.x,dy1=b.y-c.y,dy2=d.y-c.y,dy3=a.y-b.y+c.y-d.y;
+  const den=dx1*dy2-dx2*dy1||1,g=(dx3*dy2-dx2*dy3)/den,k=(dx1*dy3-dx3*dy1)/den;
+  const m=[b.x-a.x+g*b.x,d.x-a.x+k*d.x,a.x,b.y-a.y+g*b.y,d.y-a.y+k*d.y,a.y];
+  const from=src.getContext('2d').getImageData(0,0,src.width,src.height),t=document.createElement('canvas');
+  t.width=w;t.height=h;const ctx=t.getContext('2d'),to=ctx.createImageData(w,h);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const u=(x+.5)/w,v=(y+.5)/h,z=g*u+k*v+1;
+    const sx=clamp((m[0]*u+m[1]*v+m[2])/z-.5,0,src.width-1),sy=clamp((m[3]*u+m[4]*v+m[5])/z-.5,0,src.height-1);
+    const x0=sx|0,y0=sy|0,x1=Math.min(x0+1,src.width-1),y1=Math.min(y0+1,src.height-1),fx=sx-x0,fy=sy-y0,o=(y*w+x)*4;
+    for(let n=0;n<3;n++){
+      const p=(px,py)=>from.data[(py*src.width+px)*4+n];
+      to.data[o+n]=(p(x0,y0)*(1-fx)+p(x1,y0)*fx)*(1-fy)+(p(x0,y1)*(1-fx)+p(x1,y1)*fx)*fy;
+    }
+    to.data[o+3]=255;
+  }
+  ctx.putImageData(to,0,0);return t;
+}
 function draw(){
-  const c=el.getContext('2d'),W=src.width,H=src.height,{x,y,w,h}=box;
-  el.width=W;el.height=H;c.drawImage(src,0,0);
-  c.fillStyle='rgba(0,0,0,.5)';c.fillRect(0,0,W,y);c.fillRect(0,y+h,W,H-y-h);c.fillRect(0,y,x,h);c.fillRect(x+w,y,W-x-w,h);
-  const k=W/el.clientWidth||1;
-  c.strokeStyle='#fff';c.lineWidth=2*k;c.strokeRect(x,y,w,h);
-  c.fillStyle='#1d4ed8';c.beginPath();c.arc(x+w,y+h,12*k,0,7);c.fill();c.stroke();
-  const o=out.getContext('2d'),strip=q('ptStrip').checked,max=strip?451:531;
+  const c=el.getContext('2d');el.width=src.width;el.height=src.height;c.drawImage(src,0,0);
+  const k=src.width/el.clientWidth||1;
+  c.beginPath();c.rect(0,0,src.width,src.height);quad.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath();
+  c.fillStyle='rgba(0,0,0,.5)';c.fill('evenodd');
+  c.beginPath();quad.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath();
+  c.strokeStyle='#fff';c.lineWidth=2*k;c.stroke();
+  quad.forEach(p=>{c.beginPath();c.arc(p.x,p.y,11*k,0,7);c.fillStyle='#1d4ed8';c.fill();c.stroke()});
+  const flat=flatten(),o=out.getContext('2d'),strip=q('ptStrip').checked,max=strip?451:531;
   o.fillStyle='#fff';o.fillRect(0,0,413,531);
-  const s=Math.min(413/w,max/h);
-  o.drawImage(src,x,y,w,h,(413-w*s)/2,(max-h*s)/2,w*s,h*s);
+  const s=Math.min(413/flat.width,max/flat.height);
+  o.drawImage(flat,(413-flat.width*s)/2,(max-flat.height*s)/2,flat.width*s,flat.height*s);
   if(strip){
     o.fillStyle='#000';o.textAlign='center';o.font='bold 30px sans-serif';
     o.fillText(q('ptName').value.trim().toUpperCase(),206,485,395);
     o.fillText(q('ptDate').value.split('-').reverse().join('.'),206,519,395);
   }
 }
-function reset(){const w=Math.min(src.width,src.height*R)*.8;fit((src.width-w)/2,(src.height-w/R)/2,w,w/R);draw()}
-/* Finds the dark frame printed around the photo, searching outward from the face. */
-function frame(f){
-  const W=src.width,H=src.height,d=src.getContext('2d').getImageData(0,0,W,H).data;
-  const dark=(x,y)=>{const i=(y*W+x)*4;return d[i]+d[i+1]+d[i+2]<330};
-  const y0=Math.max(0,Math.round(f.y-.5*f.height)),y1=Math.min(H,Math.round(f.y+2*f.height));
-  const x0=Math.max(0,Math.round(f.x-.3*f.width)),x1=Math.min(W,Math.round(f.x+1.3*f.width));
-  const line=(p,vert)=>{
-    const a=vert?y0:x0,b=vert?y1:x1,max=(vert?W:H)-1;let n=0;
-    for(let i=a;i<b;i++)for(let k=-4;k<=4;k++){const c=clamp(p+k,0,max);if(dark(vert?c:i,vert?i:c)){n++;break}}
-    return n>(b-a)*.85;
-  };
-  const scan=(p,end,step,vert)=>{for(;step>0?p<end:p>end;p+=step)if(line(p,vert))return p;return null};
-  const l=scan(Math.round(f.x),0,-1,true),r=scan(Math.round(f.x+f.width),W,1,true);
-  const t=scan(Math.round(f.y),0,-1,false),b=scan(Math.round(f.y+2*f.height),H,1,false);
-  if([l,r,t,b].includes(null))return null;
-  const ratio=(r-l)/(b-t);
-  return ratio>.6&&ratio<.95?{x:l,y:t,w:r-l,h:b-t}:null;
+function reset(){const w=Math.min(src.width,src.height*R)*.8;rect((src.width-w)/2,(src.height-w/R)/2,w,w/R);draw()}
+/* FRAME */
+/* Smallest four-sided outline that holds the face and the name area below it. */
+function findCorners(cv,image,f){
+  const gray=new cv.Mat(),edges=new cv.Mat(),kernel=cv.Mat.ones(3,3,cv.CV_8U);
+  cv.cvtColor(image,gray,cv.COLOR_RGBA2GRAY);cv.GaussianBlur(gray,gray,new cv.Size(5,5),0);
+  const need=[[f.x,f.y-.3*f.height],[f.x+f.width,f.y-.3*f.height],[f.x+f.width,f.y+1.7*f.height],[f.x,f.y+1.7*f.height]];
+  const total=image.cols*image.rows;let best=null;
+  for(const [lo,hi] of [[50,150],[20,60]]){
+    cv.Canny(gray,edges,lo,hi);cv.dilate(edges,edges,kernel);
+    const list=new cv.MatVector(),tree=new cv.Mat();
+    cv.findContours(edges,list,tree,cv.RETR_LIST,cv.CHAIN_APPROX_SIMPLE);
+    for(let i=0;i<list.size();i++){
+      const c=list.get(i),hull=new cv.Mat(),poly=new cv.Mat();
+      cv.convexHull(c,hull);cv.approxPolyDP(hull,poly,.02*cv.arcLength(hull,true),true);
+      const area=poly.rows===4?Math.abs(cv.contourArea(poly)):0;
+      if(area>2.5*f.width*f.height&&area<.98*total&&(!best||area<best.area)&&need.every(([x,y])=>cv.pointPolygonTest(poly,new cv.Point(x,y),false)>=0)){
+        const p=[0,1,2,3].map(n=>({x:poly.data32S[n*2],y:poly.data32S[n*2+1]}));
+        const by=(fn)=>p.reduce((a,b)=>fn(b)<fn(a)?b:a);
+        const z=[by(v=>v.x+v.y),by(v=>v.y-v.x),by(v=>-v.x-v.y),by(v=>v.x-v.y)];
+        const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),ratio=(d(z[0],z[1])+d(z[3],z[2]))/(d(z[0],z[3])+d(z[1],z[2]));
+        if(new Set(z).size===4&&ratio>.6&&ratio<.95)best={area,z};
+      }
+      c.delete();hull.delete();poly.delete();
+    }
+    list.delete();tree.delete();
+    if(best)break;
+  }
+  gray.delete();edges.delete();kernel.delete();
+  return best&&best.z;
+}
+/* END FRAME */
+async function corners(f){
+  await script(CV);
+  if(typeof window.cv.then==='function')window.cv=await new Promise(ok=>window.cv.then(m=>{delete m.then;ok(m)}));
+  else if(!window.cv.Mat)await new Promise(ok=>window.cv.onRuntimeInitialized=ok);
+  const image=window.cv.imread(src);
+  try{return findCorners(window.cv,image,f)}finally{image.delete()}
 }
 async function load(input){
   const f=input.files[0];input.value='';if(!f)return;
@@ -136,27 +183,65 @@ async function detect(){
     const faces=await faceapi.detectAllFaces(src,new faceapi.TinyFaceDetectorOptions({inputSize:608,scoreThreshold:.4}));
     if(id!==job)return;
     if(!faces.length){say('No face found. Set the box yourself and type the name.');return}
-    const f=faces.sort((a,c)=>c.box.area-a.box.area)[0].box,fr=frame(f);
-    if(fr)fit(fr.x,fr.y,fr.w,fr.h);
-    else{const h=f.height*3.2,w=h*R;fit(f.x+f.width/2-w/2,f.y-f.height*.8,w,h)}
+    const f=faces.sort((a,c)=>c.box.area-a.box.area)[0].box;face=f;
+    say('Finding the photo edges…');
+    let found=null;
+    try{found=await corners(f)}catch(e){console.warn(e)}
+    if(id!==job)return;
+    if(found)quad=found;
+    else{const h=f.height*3.2,w=h*R;rect(f.x+f.width/2-w/2,f.y-f.height*.8,w,h)}
+    edgeNote=found?'':' Photo edges not found: drag the four dots to the corners.';
     draw();say('Reading the name…');
   }catch(e){if(id===job)say('Auto crop could not load. Set the box yourself.');return}
   try{
     await script(OCR);
-    const t=document.createElement('canvas');
-    t.width=700;t.height=Math.round(700*box.h*.16/(box.w*.97));
-    const c=t.getContext('2d');c.filter='grayscale(1)';
-    c.drawImage(src,box.x+box.w*.015,box.y+box.h*.83,box.w*.97,box.h*.16,0,0,t.width,t.height);
-    const {data}=await Tesseract.recognize(t,'eng');
-    if(id!==job)return;
-    const name=data.confidence>45&&data.text.split('\n').map(l=>l.replace(/[^A-Za-z .]/g,'').replace(/\s+/g,' ').trim()).find(l=>/[A-Z]{3,}/.test(l));
-    const m=data.text.match(/(\d{2})\s*[.\/-]\s*(\d{2})\s*[.\/-]\s*(20\d{2})/);
-    if(m)q('ptDate').value=m[3]+'-'+m[2]+'-'+m[1];
-    if(name){q('ptName').value=name;say('Name read from the photo. Please check it before saving.')}
-    else{q('ptStrip').checked=!m;say('No name found on this photo. Type the name'+(m?'.':' and date; they will be printed on it.'))}
+    const f0=face,found=[];let date=null;
+    if(!worker)worker=await Tesseract.createWorker('eng');
+    for(const [a,b] of [[1.6,2.9],[1.9,2.5],[1.8,2.3],[1.95,2.4]]){
+      const x=Math.max(0,f0.x-.85*f0.width),y=f0.y+a*f0.height;
+      const w=Math.min(src.width,f0.x+1.85*f0.width)-x,h=Math.min(src.height,f0.y+b*f0.height)-y;
+      if(w<50||h<20)continue;
+      const t=document.createElement('canvas');t.width=800;t.height=Math.round(800*h/w);
+      t.getContext('2d').drawImage(src,x,y,w,h,0,0,t.width,t.height);
+      const {data}=await worker.recognize(t);
+      if(id!==job)return;
+      date=date||data.text.match(/(\d{2})\s*[.\/-]\s*(\d{2})\s*[.\/-]\s*(20\d{2})/);
+      data.lines.forEach(l=>found.push([l.text,l.confidence]));
+      if(pickName(found,70))break;
+    }
+    if(date)q('ptDate').value=date[3]+'-'+date[2]+'-'+date[1];
+    const known=[...q('ptNames').options].map(o=>o.value);
+    const name=matchName(pickName(found,50),found,known);
+    if(name){q('ptName').value=name;say('Name filled in automatically: '+name+'. Check it, then save.'+edgeNote)}
+    else{q('ptStrip').checked=!date;say('The name could not be read. Type it'+(date?'.':' and the date; they will be printed on the photo.')+edgeNote)}
     draw();
   }catch(e){if(id===job)say('Could not read the name. Please type it.')}
 }
+/* NAMES */
+const words=t=>t.replace(/[^A-Za-z]+/g,' ').trim().split(' ').filter(w=>w.length>1).join(' ');
+const isName=t=>/^[A-Z]{3,}( [A-Z]{2,})*$/.test(t);
+/* The line read most often wins; one reading is enough only if its confidence reaches min. */
+function pickName(found,min){
+  const seen={};
+  found.forEach(([text,c])=>{const n=words(text);if(!isName(n))return;const e=seen[n]||(seen[n]={n,count:0,c:0});e.count++;e.c=Math.max(e.c,c)});
+  const best=Object.values(seen).sort((a,b)=>b.count-a.count||b.c-a.c)[0];
+  return best&&(best.c>=min||(min<70&&best.count>1))?best.n:'';
+}
+function distance(a,b){
+  let row=[...Array(b.length+1).keys()];
+  for(let i=1;i<=a.length;i++){const next=[i];for(let j=1;j<=b.length;j++)next[j]=Math.min(next[j-1]+1,row[j]+1,row[j-1]+(a[i-1]!==b[j-1]));row=next}
+  return row[b.length];
+}
+/* Use the registered spelling when exactly one student is within two letters of what was read. */
+function matchName(name,found,known){
+  for(const t of name?[name]:found.map(f=>words(f[0]))){
+    if(t.length<6)continue;
+    const hit=known.filter(k=>distance(k.toUpperCase().trim(),t.toUpperCase())<=2);
+    if(hit.length===1)return hit[0].trim();
+  }
+  return name;
+}
+/* END NAMES */
 async function save(){
   const clean=v=>v.replace(/[\\/:*?"<>|]/g,'').trim();
   const name=clean(q('ptReg').value)||clean(q('ptName').value);
