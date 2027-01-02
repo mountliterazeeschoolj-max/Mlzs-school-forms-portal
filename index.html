@@ -3071,6 +3071,7 @@
       <button class="tab-btn" id="r12BtnStudents" onclick="r12Load('students')">Student Roll Numbers</button>
       <button class="tab-btn" id="r12BtnDates" onclick="r12Load('dates')">Practical Dates</button>
       <input type="text" id="r12Filter" placeholder="Search…" oninput="r12Render()" style="max-width:240px;">
+      <button class="btn-primary" id="r12BtnEmailAll" style="display:none;" onclick="r12EmailAll()">Email Roll No. &amp; Datesheet to All</button>
       <span id="r12Msg" role="status"></span>
     </div>
     <div class="table-container" id="r12Table"></div>
@@ -3866,7 +3867,7 @@ let r12View = 'visitors', r12Rows = [];
 const R12 = {
   visitors: { table:'class12_lookup_sessions', key:'id', cols:[['created_at','Date'],['visitor_name','Name'],['email','Email'],['mobile','Contact'],['verified_at','Verified'],['searches','Searches']], log:true },
   searches: { table:'class12_search_log', key:'id', log:true, cols:[['created_at','Date'],['visitor_name','Visitor'],['mobile','Contact'],['email','Email'],['student_searched','Child searched'],['mother_searched',"Mother's name"],['roll_no','Roll No']] },
-  students: { table:'class12_roll_numbers', key:'roll_no', cols:[['roll_no','Roll No',1],['candidate_name','Student',1],['mother_name','Mother',1]] },
+  students: { table:'class12_roll_numbers', key:'roll_no', cols:[['roll_no','Roll No',1],['candidate_name','Student',1],['mother_name','Mother',1],['email','Email',1]] },
   dates: { table:'class12_practicals', key:'code', cols:[['code','Code'],['subject','Subject'],['practical_date','Practical date',1]] }
 };
 async function r12Load(view){
@@ -3876,6 +3877,7 @@ async function r12Load(view){
   document.getElementById('r12BtnSearches').classList.toggle('active', view === 'searches');
   document.getElementById('r12BtnStudents').classList.toggle('active', view === 'students');
   document.getElementById('r12BtnDates').classList.toggle('active', view === 'dates');
+  document.getElementById('r12BtnEmailAll').style.display = view === 'students' ? '' : 'none';
   msg.textContent = 'Loading…';
   const { data, error } = await supabaseClient.from(c.table).select(c.cols.map(x => x[0]).concat(c.log ? ['id'] : []).join(','))
     .order(c.log ? 'created_at' : c.key, { ascending: !c.log }).limit(1000);
@@ -3892,16 +3894,20 @@ function r12Render(){
   document.getElementById('r12Table').innerHTML = '<table><thead><tr>' + c.cols.map(x => '<th>' + x[1] + '</th>').join('') + (!c.log ? '<th></th>' : '') + '</tr></thead><tbody>' +
     rows.map(r => '<tr data-key="' + escapeHtml(String(r[c.key])) + '">' + c.cols.map(x => '<td>' + (x[2]
       ? '<input type="text" data-col="' + x[0] + '" value="' + escapeHtml(show(x[0], r[x[0]])) + '">'
-      : escapeHtml(show(x[0], r[x[0]]))) + '</td>').join('') + (!c.log ? '<td><button class="btn-secondary" onclick="r12Save(this)">Save</button></td>' : '') + '</tr>').join('') +
+      : escapeHtml(show(x[0], r[x[0]]))) + '</td>').join('') + (!c.log ? '<td><button class="btn-secondary" onclick="r12Save(this)">Save</button>' + (r12View === 'students' ? ' <button class="btn-secondary" onclick="r12EmailOne(this)">Email</button>' : '') + '</td>' : '') + '</tr>').join('') +
     '</tbody></table>';
 }
 async function r12Save(btn){
   const c = R12[r12View], tr = btn.closest('tr'), msg = document.getElementById('r12Msg'), key = tr.dataset.key;
   const changes = {};
   tr.querySelectorAll('input[data-col]').forEach(i => {
-    changes[i.dataset.col] = r12View === 'students' ? i.value.trim().replace(/\s+/g, ' ').toUpperCase() : i.value.trim();
+    const col = i.dataset.col;
+    // Email is its own case: kept lower-case (not forced upper-case like the other
+    // students-view fields) and, unlike them, allowed to stay blank until known.
+    changes[col] = col === 'email' ? i.value.trim().toLowerCase() : (r12View === 'students' ? i.value.trim().replace(/\s+/g, ' ').toUpperCase() : i.value.trim());
   });
-  if(Object.values(changes).some(v => !v)){ msg.textContent = 'Fields cannot be empty.'; return; }
+  if(Object.entries(changes).some(([k, v]) => !v && k !== 'email')){ msg.textContent = 'Fields cannot be empty.'; return; }
+  if(changes.email && !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(changes.email)){ msg.textContent = 'Please enter a valid email address.'; return; }
   btn.disabled = true;
   const { data, error } = await supabaseClient.from(c.table).update(changes).eq(c.key, key).select(c.key);
   btn.disabled = false;
@@ -3910,6 +3916,63 @@ async function r12Save(btn){
   Object.assign(row, changes);
   tr.dataset.key = String(row[c.key]);
   msg.textContent = 'Saved.';
+}
+
+/* ============ EMAIL ROLL NUMBER + PRACTICAL DATE SHEET (admin-only) ============
+   The actual sending happens server-side in the "send-class12-datesheet" Edge Function
+   (Gmail SMTP credentials can't live in the browser). That function re-checks, using this
+   admin's own access token, that the caller really is ADMIN (never RM) before it reads
+   anything or sends anything — the same get_my_portal_role() check the rest of this panel
+   relies on. The date sheet it emails is arranged datewise, same as the public lookup. */
+async function r12SendDatesheetBatch(rollNos){
+  const { data: sessionData } = await supabaseClient.auth.getSession();
+  const access_token = sessionData?.session?.access_token || '';
+  if(!access_token) return { results: rollNos.map(rn => ({ roll_no: rn, status: 'error', error: 'Not signed in.' })) };
+  const { data, error } = await supabaseClient.functions.invoke('send-class12-datesheet', { body: { access_token, roll_nos: rollNos } });
+  if(error) return { results: rollNos.map(rn => ({ roll_no: rn, status: 'error', error: errMsg(error) })) };
+  return data || { results: [] };
+}
+function r12ResultText(r, who){
+  if(!r) return 'No response from the server.';
+  if(r.status === 'sent') return 'Emailed ' + who + ' at ' + r.email + '.';
+  if(r.status === 'no_email') return 'No email on file for ' + who + '.';
+  if(r.status === 'not_found') return who + ' was not found.';
+  return 'Could not email ' + who + ': ' + (r.error || 'unknown error');
+}
+async function r12EmailOne(btn){
+  const tr = btn.closest('tr'), rollNo = tr.dataset.key, msg = document.getElementById('r12Msg');
+  const row = r12Rows.find(r => String(r.roll_no) === rollNo);
+  const who = (row && row.candidate_name) || rollNo;
+  const email = (row && row.email || '').trim();
+  if(!email){ msg.textContent = 'No email on file for ' + who + '. Add one and Save first.'; return; }
+  if(!confirm('Email the roll number and practical date sheet to ' + who + ' at ' + email + '?')) return;
+  btn.disabled = true;
+  msg.textContent = 'Sending…';
+  const { results } = await r12SendDatesheetBatch([rollNo]);
+  btn.disabled = false;
+  msg.textContent = r12ResultText((results || [])[0], who);
+}
+async function r12EmailAll(){
+  const msg = document.getElementById('r12Msg');
+  const targets = r12Rows.filter(r => (r.email || '').trim());
+  if(!targets.length){ msg.textContent = 'No students have an email on file yet.'; return; }
+  if(!confirm('Email the roll number and practical date sheet to ' + targets.length + ' student(s) who have an email on file?')) return;
+  const btn = document.getElementById('r12BtnEmailAll');
+  btn.disabled = true;
+  let sent = 0, skipped = 0, failed = 0;
+  const batchSize = 15;
+  for(let i = 0; i < targets.length; i += batchSize){
+    const batch = targets.slice(i, i + batchSize).map(r => r.roll_no);
+    msg.textContent = 'Emailing… ' + Math.min(i + batchSize, targets.length) + ' of ' + targets.length;
+    const { results } = await r12SendDatesheetBatch(batch);
+    (results || []).forEach(r => {
+      if(r.status === 'sent') sent++;
+      else if(r.status === 'no_email' || r.status === 'not_found') skipped++;
+      else failed++;
+    });
+  }
+  btn.disabled = false;
+  msg.textContent = 'Done: ' + sent + ' sent, ' + skipped + ' skipped (no email on file), ' + failed + ' failed.';
 }
 
 let roll12Session = null;
