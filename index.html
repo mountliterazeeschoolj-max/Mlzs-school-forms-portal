@@ -2168,6 +2168,7 @@
     <button class="tab-btn" id="tabPrintDesk" onclick="switchTab('printdesk')">Print Desk</button>
     <button class="tab-btn" id="tabExpo" onclick="switchTab('expo')">Expo Feedback</button>
     <button class="tab-btn" id="tabRoll12" onclick="switchTab('roll12')">Roll Search</button>
+    <button class="tab-btn" id="tabPhoto" onclick="switchTab('photo')">Photo Tool</button>
   </div>
 
   <div id="storageTool" style="display:none;margin-bottom:12px;">
@@ -3074,6 +3075,8 @@
     </div>
     <div class="table-container" id="r12Table"></div>
   </div>
+
+  <div id="photoArea" style="display:none;"></div>
 
   <div id="expoArea" style="display:none;">
     <div class="toolbar" style="margin-bottom:12px;">
@@ -6681,6 +6684,8 @@ async function switchTab(tab){
   document.getElementById('tabPrintDesk').classList.toggle('active', tab === 'printdesk');
   document.getElementById('tabExpo').classList.toggle('active', tab === 'expo');
   document.getElementById('tabRoll12').classList.toggle('active', tab === 'roll12');
+  document.getElementById('tabPhoto').classList.toggle('active', tab === 'photo');
+  document.getElementById('photoArea').style.display = tab === 'photo' ? 'block' : 'none';
   document.getElementById('r12Area').style.display = tab === 'roll12' ? 'block' : 'none';
   document.getElementById('storageTool').style.display = tab === 'staff' ? 'block' : 'none';
   document.getElementById('searchBox').value = '';
@@ -6695,7 +6700,7 @@ async function switchTab(tab){
   const isDuty = tab === 'duty';
   const isCardPrinter = tab === 'cardprinter';
   const isPrintDesk = tab === 'printdesk';
-  const isSpecial = isOverview || isFees || isLiteraKit || isTimetable || isAttendance || isAcademic || isAdmission || isDuty || isCardPrinter || isPrintDesk || tab === 'expo' || tab === 'roll12';
+  const isSpecial = isOverview || isFees || isLiteraKit || isTimetable || isAttendance || isAcademic || isAdmission || isDuty || isCardPrinter || isPrintDesk || tab === 'expo' || tab === 'roll12' || tab === 'photo';
   document.getElementById('expoArea').style.display = tab === 'expo' ? 'block' : 'none';
   document.getElementById('pdArea').style.display = isPrintDesk ? 'block' : 'none';
   document.getElementById('overviewArea').style.display = isOverview ? 'block' : 'none';
@@ -6715,7 +6720,9 @@ async function switchTab(tab){
   document.getElementById('exportCsvBtn').style.display = isSpecial ? 'none' : '';
   document.getElementById('exportFilesBtn').style.display = isSpecial ? 'none' : '';
 
-  if(tab === 'roll12'){
+  if(tab === 'photo'){
+    await loadPhotoTool();
+  } else if(tab === 'roll12'){
     await r12Load('visitors');
   } else if(tab === 'expo'){
     await loadExpoFeedback();
@@ -6747,7 +6754,8 @@ async function switchTab(tab){
 
 /* Refreshes whichever tab is currently open — the Overview dashboard or a per-form table. */
 function refreshCurrentTab(){
-  if(currentTab === 'expo') loadExpoFeedback();
+  if(currentTab === 'photo') loadPhotoTool();
+  else if(currentTab === 'expo') loadExpoFeedback();
   else if(currentTab === 'overview') loadOverview();
   else if(currentTab === 'fees') loadFeePortal();
   else if(currentTab === 'literakit') loadLiteraKitPortal();
@@ -13061,5 +13069,6 @@ function exportExpoCsv(){
 }
 </script>
 <div id="cnpPrintRoot" style="display:none;"></div>
+<script src="photo-tool.js"></script>
 </body>
 </html>
