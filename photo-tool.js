@@ -43,12 +43,23 @@ function build(){
     <p><label>Photo date<input type="date" id="ptDate" min="2026-04-01"></label></p>
     <button type="button" class="btn-primary pt-btn" id="ptSave" style="width:100%">Save photo</button>
   </div></div>
+  <div class="pt-card"><h3>GitHub backup (private repository only)</h3><div class="pt-row">
+    <label>Repository (user/name)<input type="text" id="ptRepo" autocapitalize="off" autocomplete="off"></label>
+    <label>Access token<input type="password" id="ptToken" autocomplete="off" style="width:100%;box-sizing:border-box;padding:11px;margin-top:4px;border:1px solid #c5cbd8;border-radius:8px"></label>
+  </div><div class="pt-row" style="margin-top:10px">
+    <button type="button" class="btn-secondary pt-btn" id="ptPush">Upload this section to GitHub</button>
+    <button type="button" class="btn-secondary pt-btn" id="ptForget">Forget token</button>
+  </div><p id="ptGh" role="status"></p></div>
   <div class="pt-card"><h3 id="ptCount"></h3><div id="ptList"></div>
   <div class="pt-row" style="margin-top:10px">
     <button type="button" class="btn-secondary pt-btn" id="ptZip">Export this section</button>
     <button type="button" class="btn-primary pt-btn" id="ptZipAll">Export all classes</button>
-  </div><p style="font-size:13px">Photos are stored only in this browser. Export them before clearing browser data.</p></div>`;
+  </div><p style="font-size:13px">Photos are kept in this browser. Export or upload them before clearing browser data.</p></div>`;
   q('ptClass').onchange=q('ptSec').onchange=refresh;
+  q('ptRepo').value=pref('ptRepo');q('ptToken').value=pref('ptToken');
+  q('ptRepo').onchange=q('ptToken').onchange=()=>{pref('ptRepo',q('ptRepo').value.trim());pref('ptToken',q('ptToken').value.trim())};
+  q('ptForget').onclick=()=>{q('ptToken').value='';pref('ptToken','');gh('Token removed from this browser.')};
+  q('ptPush').onclick=async()=>push(await section());
   q('ptZip').onclick=()=>zip(false);q('ptZipAll').onclick=()=>zip(true);
   src=document.createElement('canvas');el=q('ptView');out=q('ptOut');
   q('ptCam').onchange=q('ptGal').onchange=e=>load(e.target);
@@ -161,7 +172,35 @@ async function save(){
     await refresh();
     say(name+'.jpg saved to Class '+cls+'-'+sec+' ('+Math.ceil(blob.size/1000)+' KB). Take the next photo.');
     q('ptWork').style.display='none';job++;
+    if(q('ptRepo').value&&q('ptToken').value)push([{cls,sec,name,blob}]);
   }catch(e){say('Not saved. Check phone storage and try again.')}
+}
+const gh=t=>q('ptGh').textContent=t;
+function pref(k,v){try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch(e){}return ''}
+let queue=Promise.resolve();
+const push=rows=>queue=queue.then(()=>upload(rows));
+async function upload(rows){
+  const repo=q('ptRepo').value.trim(),token=q('ptToken').value.trim();
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo)||!token){gh('Enter the repository and access token first.');return}
+  if(!rows.length){gh('There are no photos to upload.');return}
+  const api=(path,opt={})=>fetch('https://api.github.com/repos/'+repo+path,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json'}});
+  let done=0;
+  try{
+    const info=await api('');
+    if(!info.ok)throw new Error('Repository not found or token not allowed ('+info.status+').');
+    if((await info.json()).private!==true)throw new Error('This repository is public. Student photos are only uploaded to a private repository.');
+    for(const p of rows){
+      gh('Uploading '+(done+1)+' of '+rows.length+'…');
+      const path='/contents/'+['Class-'+p.cls,'Section-'+p.sec,p.name+'.jpg'].map(encodeURIComponent).join('/');
+      const old=await api(path);
+      if(!old.ok&&old.status!==404)throw new Error('GitHub error '+old.status+'.');
+      const content=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(p.blob)});
+      const res=await api(path,{method:'PUT',body:JSON.stringify({message:'Photo: Class '+p.cls+'-'+p.sec,content,sha:old.ok?(await old.json()).sha:undefined})});
+      if(!res.ok)throw new Error('Upload failed ('+res.status+').');
+      done++;
+    }
+    gh(done+(done===1?' photo':' photos')+' saved to GitHub.');
+  }catch(e){gh(done+' of '+rows.length+' uploaded. '+e.message)}
 }
 /* Saved photos live in this browser (IndexedDB) until downloaded or removed. */
 let dbp;
